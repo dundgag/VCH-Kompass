@@ -565,12 +565,13 @@ function viewQuiz(){
   const draw = () => {
     if(i>=qs.length){ $app.innerHTML = `<div class="h2">${right} von ${qs.length} richtig</div><p class="sub">Ergebnis wurde zum Lernfortschritt addiert.</p><div class="btns"><a class="btn" style="text-align:center;text-decoration:none" href="#/lernen/quiz" onclick="setTimeout(route,0)">Neue Runde</a><a class="btn sec" style="text-align:center;text-decoration:none" href="#/lernen">Überblick</a></div>`; return; }
     const q = qs[i];
+    const ord = q.o.map((_,k)=>k).sort(()=>Math.random()-.5);
     $app.innerHTML = `<p class="sub">Frage ${i+1} von ${qs.length} · ${esc(q.src)}</p><div class="h2" style="font-size:18px;margin-bottom:12px">${esc(q.q)}</div>
-      ${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join("")}<div id="ex"></div>`;
+      ${ord.map(j=>`<button class="opt" data-j="${j}">${esc(q.o[j])}</button>`).join("")}<div id="ex"></div>`;
     $app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
       if($app.querySelector(".opt.right")) return;
       const j=+b.dataset.j, ok = j===q.c;
-      $app.querySelectorAll(".opt")[q.c].classList.add("right"); if(!ok) b.classList.add("wrong");
+      $app.querySelector(`.opt[data-j="${q.c}"]`).classList.add("right"); if(!ok) b.classList.add("wrong");
       if(ok) right++; store.quiz.n++; if(ok) store.quiz.r++; save();
       document.getElementById("ex").innerHTML = `<div class="box myth"><b class="lbl">${ok?"Richtig":"Nicht ganz"}</b>${esc(q.e)}</div><button class="btn" id="nx" style="width:100%">Weiter</button>`;
       document.getElementById("nx").onclick=()=>{i++;draw();};
