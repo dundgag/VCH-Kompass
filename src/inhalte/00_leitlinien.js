@@ -48,6 +48,18 @@ const LL = {
   analca: {t:"S3-Leitlinie Analkarzinom (Diagnostik, Therapie und Nachsorge von Analkanal- und Analrandkarzinomen), Leitlinienprogramm Onkologie, AWMF 081-004OL, Version 1.2, Dezember 2020",
     u:"https://www.leitlinienprogramm-onkologie.de/leitlinien/analkarzinom/", kurz:"S3 Analkarzinom 1.2 (2020)", gebiet:"Proktologie",
     hinweis:"Gültigkeit laut Leitlinie auf etwa 5 Jahre angelegt; bitte prüfen, ob eine Aktualisierung erschienen ist."},
+  sdBenigne: {t:"S2k-Leitlinie Operative Therapie benigner Schilddrüsenerkrankungen (CAEK/DGAV), AWMF 088-007, aktualisierte Version vom 05.12.2021",
+    u:"https://register.awmf.org/de/leitlinien/detail/088-007", kurz:"S2k benigne Schilddrüse 2021", gebiet:"Endokrin"},
+  sdCa: {t:"S3-Leitlinie Schilddrüsenkarzinom, Leitlinienprogramm Onkologie, AWMF 031-056OL, 2025 (erste S3-Fassung)",
+    u:"https://www.leitlinienprogramm-onkologie.de/leitlinien/schilddruesenkarzinom/", kurz:"S3 Schilddrüsenkarzinom (2025)", gebiet:"Endokrin"},
+  sdCaReview: {t:"Kuczera L, Müller SK, Sievert M: S3-Leitlinie Schilddrüsenkarzinom: Was ist neu? HNO 2025",
+    u:"https://doi.org/10.1007/s00106-025-01654-9", kurz:"Übersicht zur S3 Schilddrüsenkarzinom (HNO 2025)", gebiet:"Endokrin"},
+  hpt: {t:"S2k-Leitlinie Operative Therapie des primären und renalen Hyperparathyreoidismus (CAEK/DGAV), AWMF 088-009, Version vom 22.12.2020",
+    u:"https://register.awmf.org/de/leitlinien/detail/088-009", kurz:"S2k Hyperparathyreoidismus 2020", gebiet:"Endokrin",
+    hinweis:"Laut AWMF länger als 5 Jahre nicht aktualisiert, die Überarbeitung läuft."},
+  nebenniere: {t:"S2k-Leitlinie Operative Therapie von Nebennierentumoren (CAEK/DGAV), AWMF 088-008, Version vom 17.12.2017",
+    u:"https://register.awmf.org/de/leitlinien/detail/088-008", kurz:"S2k Nebennierentumoren 2017", gebiet:"Endokrin",
+    hinweis:"Laut AWMF länger als 5 Jahre nicht aktualisiert, die Überarbeitung läuft."},
   herniasurgeDE: {t:"Weyhe D et al.: HerniaSurge – Kommentar der CAH/DGAV und der Deutschen Herniengesellschaft. Chirurg 2018;89:631–638",
     u:"https://doi.org/10.1007/s00104-018-0673-7", kurz:"DGAV/DHG-Kommentar zu HerniaSurge", gebiet:"Hernie"}
 };
