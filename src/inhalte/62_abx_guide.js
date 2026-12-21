@@ -1,93 +1,105 @@
-// Antibiotika-Guide: kalkulierte Therapie nach Erkrankung
+// Antibiotika-Guide: kalkulierte Therapie nach Erkrankung (übersichtliche Kartenansicht mit Filter)
 (function(){
   const i = PERIOP.findIndex(e=>e.id==="abx");
   PERIOP.splice(i+1,0, plan("abx-therapie","Antibiotika-Guide: Therapie nach Erkrankung"));
+  const st=document.createElement("style"); st.textContent=`
+.abxreg{display:grid;gap:6px;margin:4px 0 10px}
+.abxreg div{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.35}
+.rg{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:24px;padding:0 6px;border-radius:7px;font-weight:800;font-size:13px;color:#fff}
+.rg-A{background:#56642f}.rg-B{background:#a8842a}.rg-C{background:#9b3b2e}.rg-D{background:#6a2c5a}.rg-P{background:#2f5f73}.rg-F{background:#5b5b5b}
+.abxf{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin:0 -2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.abxf::-webkit-scrollbar{display:none}
+.abxf button{flex-shrink:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px;line-height:1;font-family:inherit;cursor:pointer}
+.abxf button.on{background:var(--accent);border-color:var(--accent);color:#1b1f12}
+.abxg{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:14px 2px 6px}
+.abxc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.abxc .top{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.abxc .sit{font-weight:700;font-size:15.5px;line-height:1.3}
+.abxc .sit a{color:inherit;text-decoration:underline;text-decoration-color:var(--muted);text-underline-offset:3px}
+.need{flex-shrink:0;font-size:12px;font-weight:700;border-radius:6px;padding:3px 7px;white-space:nowrap}
+.need-nein{background:var(--line);color:var(--ink)}.need-ja{background:#56642f;color:#fff}.need-breit{background:#9b3b2e;color:#fff}.need-kann{background:#a8842a;color:#1b1f12}
+.abxc .what{margin-top:6px;font-size:14.5px;line-height:1.4}
+.abxc .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.abxc .dau{font-size:13px;font-weight:600;border:1px solid var(--accent);color:var(--ink);border-radius:6px;padding:2px 7px}
+.abxq{font-size:12px;color:var(--muted)}
+.abxc .rg{cursor:pointer;border:0;font-family:inherit}
+.abxc .rgx{display:none;margin-top:8px;font-size:13.5px;line-height:1.4;background:var(--bg);border-radius:8px;padding:8px 10px}
+.abxc .rgx.show{display:block}
+.abxhint{font-size:13px;color:var(--muted);margin:-4px 2px 8px}
+`; document.head.appendChild(st);
+  // Filter per Event-Delegation, weil die Seite per innerHTML entsteht
+  document.addEventListener("click",ev=>{
+    const b=ev.target.closest(".abxf button"); if(!b) return;
+    const g=b.dataset.g; b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+    document.querySelectorAll("[data-abxg]").forEach(el=>{ el.style.display = (g==="alle"||el.dataset.abxg===g) ? "" : "none"; });
+  });
+  document.addEventListener("click",ev=>{
+    const r=ev.target.closest(".abxc button.rg"); if(!r) return;
+    const box=r.closest(".abxc").querySelector(".rgx"), k=r.dataset.k;
+    if(box.classList.contains("show") && box.dataset.k===k){ box.classList.remove("show"); return; }
+    box.dataset.k=k; box.innerHTML=`<b>${k} – ${ABX_REG[k][0]}:</b> ${ABX_REG[k][1]}`; box.classList.add("show");
+  });
 })();
 
-const ABXK = rows => `<div class="abxk">${rows.map(([sit,ab,d])=>`<div class="abxc"><div class="abxs">${sit}</div><div>${ab}</div>${d&&d!=="–"?`<div class="abxd">Dauer: ${d}</div>`:""}</div>`).join("")}</div>`;
-(function(){ const st=document.createElement("style"); st.textContent=
-  ".abxk{display:grid;gap:8px;margin:6px 0 12px}.abxc{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brand2);border-radius:10px;padding:10px 12px;font-size:15px}"+
-  ".abxs{font-weight:700;margin-bottom:4px}.abxd{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;background:var(--accent);color:#1b1f12;border-radius:6px;padding:2px 8px}";
-  document.head.appendChild(st); })();
-const L_ = (t,i,x)=>H.link(t,i,x);
-const PEG_AMB = "Lokal: Cefuroxim, Cefotaxim oder Ceftriaxon (alternativ Ciprofloxacin), jeweils plus Metronidazol; oder Ampicillin/Sulbactam. Schwer: Piperacillin/Tazobactam oder Ertapenem.";
+// Bausteine (Regime) – einmal erklärt, auf den Karten nur als Kürzel
+const ABX_REG = {
+  A:["Ambulant erworben, lokal","Cefuroxim, Cefotaxim oder Ceftriaxon (alternativ Ciprofloxacin), jeweils plus Metronidazol; oder Ampicillin/Sulbactam"],
+  B:["Ambulant erworben, schwer oder diffus","Piperacillin/Tazobactam oder Ertapenem; Alternativen: Moxifloxacin, Tigecyclin, Ceftriaxon oder Cefepim plus Metronidazol"],
+  C:["Nosokomial, postoperativ","Imipenem, Meropenem, Ertapenem oder Tigecyclin; tertiär oder im Schock ggf. plus Pseudomonas-wirksame Substanz, bei Bedarf Linezolid"],
+  D:["ESBL-Risiko","Ceftolozan/Tazobactam oder Ceftazidim/Avibactam, jeweils plus Metronidazol"],
+  P:["Gut pankreasgängig","Carbapeneme, Chinolone (Ciprofloxacin, Moxifloxacin), Piperacillin/Tazobactam, Tigecyclin; Aminoglykoside dringen schlecht ein"],
+  F:["Candida","Instabil oder Azol-vorbehandelt: Echinocandin; stabil und empfindlich: Fluconazol; mindestens 14 Tage; keine Routine-Prophylaxe"]
+};
+const rg = k => `<span class="rg rg-${k}" title="${ABX_REG[k][0]}">${k}</span>`;
+const NEED = {nein:"keine AB",kann:"AB optional",ja:"Antibiotika",breit:"breit, sofort"};
+
+// [Gruppe, Situation (HTML), Bedarf, Bausteine, Text, Dauer, Quelle]
+const ABX_ROWS = [
+  ["Appendix",H.link("k","appendizitis","Unkomplizierte Appendizitis")+" mit OP","ja",["A"],"Sofort nach Diagnose beginnen.","einmalig perioperativ","S1 Appendizitis"],
+  ["Appendix","Unkomplizierte Appendizitis, konservativ","ja",["A"],"Antibiotika allein möglich, OP aber wirksamer. Nicht bei Appendikolith.","nach Hausstandard","S1 Appendizitis"],
+  ["Appendix","Perforation, Abszess, Peritonitis","ja",["A","B"],"Nach der OP fortsetzen; Abszess: Antibiotika plus Drainage.","etwa 3–5 Tage","S1 Appendizitis, PEG"],
+  ["Galle",H.link("k","cholezystolithiasis","Akute Cholezystitis")+", unkompliziert","kann",[],"Kein sicherer Beleg für Antibiotika; frühe Cholezystektomie.","nach OP beenden (TG18: Grad I/II binnen 24 h)","S3 Galle, TG18"],
+  ["Galle","Cholezystitis mit Sepsis, Abszess oder Perforation","ja",["A","B"],"Sofort beginnen (A).","4–7 Tage nach Sanierung","S3 Galle, TG18"],
+  ["Galle",H.link("k","choledocholithiasis","Akute Cholangitis"),"ja",["A","B"],"Sofort; ERC mit Papillotomie innerhalb von 24 h, im Schock sofort drainieren.","4–7 Tage nach Drainage","S3 Galle, TG18"],
+  ["Galle","Elektive ERC","nein",[],"Keine Prophylaxe (A); Antibiotika nur bei unvollständiger Gangsanierung.","","S3 Galle"],
+  ["Kolon",H.link("k","divertikulitis","Divertikulitis CDD 1b")+" ohne Risikofaktoren","kann",[],"Antibiotika können bei engmaschiger Kontrolle entfallen (0).","","S3 Divertikel"],
+  ["Kolon","CDD 1b mit Risikofaktoren","ja",["A"],"Immunsuppression, schwere Begleiterkrankung, deutliche Entzündung: eher stationär.","nach Verlauf","S3 Divertikel"],
+  ["Kolon","CDD 2a/2b (Abszess)","ja",["A"],"Antibiotika (B); ab etwa 3 cm Drainage erwägen.","nach Verlauf","S3 Divertikel"],
+  ["Kolon","CDD 2c (Perforation, Peritonitis)","breit",["B"],"Notfall-OP innerhalb von 6 h plus Antibiotika.","nach PEG-Stufe","S3 Divertikel, PEG"],
+  ["Notfall",H.link("k","peritonitis","Sekundäre Peritonitis")+", ambulant erworben","ja",["A","B"],"Lokal Baustein A, schwer oder diffus Baustein B. Enterokokken nur bei bekannter Kolonisation.","1–5 Tage (PEG-Stufe)","PEG"],
+  ["Notfall",H.link("notfall","perforation","Ulkusperforation"),"breit",["B","F"],"Breit und früh, Kulturen auf Bakterien und Pilze; Antimykotika nur bei hohem Risiko.","3–5 Tage","WSES 2020"],
+  ["Notfall",H.link("notfall","insuffizienz","Anastomoseninsuffizienz")+", postoperative Peritonitis","breit",["C","D"],"Nosokomial: Baustein C; bei ESBL-Risiko Baustein D.","7–10 Tage","PEG"],
+  ["Notfall","Tertiäre Peritonitis, septischer Schock","breit",["C","D","F"],"Ohne Ansprechen nach 7–10 Tagen absetzen und neu Proben gewinnen.","7–10 Tage","PEG"],
+  ["Notfall",H.link("notfall","mesenterialischaemie","Akute Mesenterialischämie"),"ja",[],"Antibiotika (Klasse I) plus Heparin; Revaskularisation vor Resektion.","nach Verlauf","ESVS"],
+  ["Notfall",H.link("notfall","ogib","Varizenblutung"),"ja",[],"Antibiotika vor der Endoskopie, zusammen mit vasoaktiver Substanz.","3–7 Tage","S2k GI-Blutung"],
+  ["Pankreas",H.link("k","pankreatitis-akut","Akute Pankreatitis"),"nein",[],"Keine Prophylaxe, auch nicht bei Nekrose.","","S3 Pankreatitis"],
+  ["Pankreas","Infizierte Nekrose, Cholangitis, Abszess","ja",["P"],"Erst bei Verdacht auf Infektion; Step-up mit Drainage.","nach Verlauf","PEG, S3 Pankreatitis"],
+  ["Prokto",H.link("k","fistel","Analabszess")+" nach Drainage","nein",[],"Ausnahmen: Immunsuppression, ausgedehnte Weichteilinfektion, systemische Zeichen.","","S3 Analabszess"],
+  ["Prokto",H.link("k","haemorrhoiden","Hämorrhoiden-OP"),"nein",[],"Keine routinemäßige Prophylaxe (A), kein Routine-Metronidazol.","","S3 Hämorrhoiden"]
+];
+const ABX_GROUPS = [["Appendix","Appendix"],["Galle","Galle"],["Kolon","Kolon"],["Notfall","Peritonitis & Notfälle"],["Pankreas","Pankreas"],["Prokto","Prokto"]];
+
+const abxCard = ([g,sit,need,regs,txt,dau,q]) => `<div class="abxc">
+  <div class="top"><div class="sit">${sit}</div><span class="need need-${need}">${NEED[need]}</span></div>
+  <div class="what">${txt}</div>
+  <div class="meta">${regs.map(k=>`<button class="rg rg-${k}" data-k="${k}" aria-label="Baustein ${k}: ${ABX_REG[k][0]}">${k}</button>`).join("")}${dau?`<span class="dau">Dauer: ${dau}</span>`:""}<span class="abxq">${q}</span></div>
+  <div class="rgx"></div></div>`;
 
 fill("periop","abx-therapie",{
   syn:["Antibiotika","Antibiose","kalkulierte Therapie","Peritonitis","Cholangitis","Metronidazol","Piperacillin/Tazobactam","Ceftriaxon","Ertapenem","Meropenem","ESBL","Candida","Therapiedauer"],
+  labels:{inhalt:"Nach Erkrankung"},
   s:{
     kurz:`<ul>
-      <li><b>Fokussanierung zuerst:</b> Ohne Drainage, Naht oder Resektion heilt eine intraabdominelle Infektion durch Antibiotika allein meist nicht.</li>
-      <li><b>Früh beginnen</b> (bei Sepsis sofort), vorher Blutkulturen und intraoperativ Abstriche.</li>
-      <li><b>Ambulant erworben:</b> Cephalosporin plus Metronidazol oder Ampicillin/Sulbactam; schwer: Piperacillin/Tazobactam oder Ertapenem.</li>
-      <li><b>Nosokomial / postoperativ:</b> breiter (z. B. Carbapenem); bei ESBL Ceftolozan/Tazobactam oder Ceftazidim/Avibactam plus Metronidazol.</li>
-      <li><b>Kurz behandeln:</b> nach erfolgreicher Sanierung je nach Schwere 1 bis 5 Tage; nosokomial oder im septischen Schock 7–10 Tage.</li>
-      <li><b>Deeskalieren</b>, sobald die Kultur vorliegt. Dosis nach Fachinformation, Nieren- und Leberfunktion.</li>
-    </ul>`+
-    H.unsicher("Präparate sind Beispiele aus den Leitlinien. Maßgeblich sind die lokale Resistenzlage und der Antibiotika-Standard des Hauses (ABS-Team). Die PEG-Leitlinie von 2018 ist abgelaufen; eine Neufassung habe ich nicht gefunden."),
-    inhalt:
-      `<div class="group-title">Therapiedauer nach Fokussanierung (PEG)</div>`+
-      H.tbl(["Stufe","Situation","Dauer"],[
-        ["1","Lokal begrenzt, keine Risikofaktoren","1 Tag"],
-        ["2","Lokale Peritonitis","3 Tage"],
-        ["3","Ausgedehnter oder mit Risikofaktoren","5 Tage"],
-        ["4","Nosokomial, instabil oder septischer Schock","7–10 Tage; ohne Ansprechen nach 7–10 Tagen absetzen und neu Proben gewinnen"]
-      ])+
-      H.studie("STOP-IT (Sawyer RG et al., N Engl J Med 2015): Nach adäquater Fokussanierung waren etwa 4 Tage Antibiotika einer längeren Gabe bis zum Abklingen der Zeichen nicht unterlegen.")+
-
-      `<div class="group-title">Appendix</div>`+
-      ABXK([
-        [L_("k","appendizitis","Unkomplizierte Appendizitis")+", Appendektomie","Sofort nach Diagnose; Auswahl nach Hausstandard (ambulant erworben, siehe oben)","Einmalig perioperativ"],
-        ["Unkompliziert, konservativ","Antibiotika allein möglich; nicht bei Appendikolith","Nach Hausstandard"],
-        ["Perforation, Abszess, Peritonitis","Nach der OP fortsetzen; Abszess: Antibiotika plus Drainage","Kurz, nach PEG-Stufe (etwa 3–5 Tage)"]
-      ])+
-
-      `<div class="group-title">Gallenblase und Gallenwege</div>`+
-      ABXK([
-        [L_("k","cholezystolithiasis","Akute Cholezystitis")+", unkompliziert","Kein sicherer Beleg für Antibiotika; frühe Cholezystektomie","Nach der OP meist beenden (TG18: Grad I/II innerhalb von 24 h)"],
-        ["Cholezystitis mit Sepsis, Abszess, Perforation","Sofort (S3 Galle, A)","4–7 Tage nach Fokussanierung (TG18)"],
-        [L_("k","choledocholithiasis","Akute Cholangitis"),"Sofort; ERC mit Papillotomie innerhalb von 24 h, im Schock sofort drainieren","4–7 Tage nach Drainage (TG18)"],
-        ["Elektive ERC","Keine Prophylaxe (A); bei unvollständiger Gangsanierung aber Antibiotika","–"]
-      ])+
-
-      `<div class="group-title">Kolon</div>`+
-      ABXK([
-        [L_("k","divertikulitis","Divertikulitis CDD 1b")+" ohne Risikofaktoren","Können bei engmaschiger Kontrolle entfallen (0)","–"],
-        ["CDD 1b mit Risikofaktoren (Immunsuppression, schwere Begleiterkrankung, deutliche Entzündung)","Antibiotika, eher stationär","Nach Verlauf"],
-        ["CDD 2a/2b (Abszess)","Antibiotika (B); ab etwa 3 cm Drainage erwägen","Nach Verlauf und Drainage"],
-        ["CDD 2c (Perforation, Peritonitis)","Notfall-OP plus Antibiotika wie ambulant erworbene Peritonitis","Nach PEG-Stufe"]
-      ])+
-
-      `<div class="group-title">Peritonitis und Notfälle</div>`+
-      ABXK([
-        [L_("k","peritonitis","Sekundäre Peritonitis")+", ambulant erworben",PEG_AMB+" Diffus: Piperacillin/Tazobactam, Moxifloxacin, Tigecyclin, Ertapenem oder Ceftriaxon/Cefepim plus Metronidazol.","Nach PEG-Stufe (1–5 Tage)"],
-        [L_("notfall","perforation","Ulkusperforation"),"Breit und früh, Kulturen (Bakterien, Pilze); Antimykotika nur bei hohem Risiko (WSES)","3–5 Tage"],
-        [L_("notfall","insuffizienz","Anastomoseninsuffizienz")+", postoperative Peritonitis","Nosokomial: Imipenem, Meropenem, Ertapenem oder Tigecyclin; bei ESBL Ceftolozan/Tazobactam oder Ceftazidim/Avibactam plus Metronidazol","7–10 Tage"],
-        ["Tertiäre Peritonitis, septischer Schock","Meropenem, Imipenem oder Tigecyclin (ggf. plus Pseudomonas-wirksame Substanz), bei Bedarf plus Linezolid","7–10 Tage"],
-        [L_("notfall","mesenterialischaemie","Akute Mesenterialischämie"),"Antibiotika (ESVS, Klasse I)","Nach Verlauf"],
-        [L_("notfall","ogib","Varizenblutung"),"Antibiotika vor der Endoskopie","3–7 Tage"]
-      ])+
-      `<p>Enterokokken nur bei bekannter Kolonisation gezielt abdecken; Aminoglykoside sind keine Mittel der ersten Wahl mehr (PEG).</p>`+
-
-      `<div class="group-title">Pankreas</div>`+
-      ABXK([
-        [L_("k","pankreatitis-akut","Akute Pankreatitis"),"Keine prophylaktischen Antibiotika, auch nicht bei Nekrose","–"],
-        ["Verdacht auf infizierte Nekrose, Cholangitis, Abszess","Gut pankreasgängig: Carbapeneme, Chinolone (Ciprofloxacin, Moxifloxacin), Piperacillin/Tazobactam, Tigecyclin; Aminoglykoside dringen schlecht ein","Nach Verlauf und Intervention"]
-      ])+
-
-      `<div class="group-title">Proktologie</div>`+
-      ABXK([
-        [L_("k","fistel","Analabszess"),"Nach ausreichender Drainage keine Routine-Antibiotika; Ausnahmen: Immunsuppression, ausgedehnte Weichteilinfektion, systemische Zeichen","–"],
-        [L_("k","haemorrhoiden","Hämorrhoiden-OP"),"Keine routinemäßige Prophylaxe (A), kein Routine-Metronidazol","–"]
-      ])+
-
-      `<div class="group-title">Pilze (Candida)</div>`+
-      H.tbl(["Situation","Antimykotikum"],[
-        ["Instabil oder Azol-Vorbehandlung","Echinocandin (Anidulafungin, Caspofungin, Micafungin)"],
-        ["Stabil, Azol-empfindlicher Stamm","Fluconazol möglich"],
-        ["Dauer","Mindestens 14 Tage"],
-        ["Prophylaxe","Keine routinemäßige Fluconazol-Prophylaxe"]
-      ])+
-      H.unsicher("Die Dauerangaben der Tokyo Guidelines 2018 stammen aus der Zusammenfassung und Sekundärquellen, da der Volltext nicht abrufbar war. Für Leberabszess und Netzinfektion gibt es keine deutsche Leitlinienempfehlung; hier gelten Drainage und Therapie nach Kultur."),
+      <li><b>Fokussanierung zuerst</b>, Antibiotika früh (bei Sepsis sofort), vorher Kulturen.</li>
+      <li><b>Kurz behandeln</b> nach erfolgreicher Sanierung (PEG): lokal ohne Risiko <b>1 Tag</b> · lokale Peritonitis <b>3 Tage</b> · ausgedehnt/Risiko <b>5 Tage</b> · nosokomial/Schock <b>7–10 Tage</b>.</li>
+      <li><b>Deeskalieren</b>, sobald die Kultur da ist. Dosis nach Fachinformation und Nierenfunktion.</li>
+    </ul>`,
+    inhalt:`<div class="abxf"><button class="on" data-g="alle">Alle</button>${ABX_GROUPS.map(([g,n])=>`<button data-g="${g}">${n}</button>`).join("")}</div><p class="abxhint">Tipp auf ein Kürzel (A, B, C …) zeigt die Präparate.</p>`+
+      ABX_GROUPS.map(([g,n])=>`<div data-abxg="${g}"><div class="abxg">${n}</div>${ABX_ROWS.filter(r=>r[0]===g).map(abxCard).join("")}</div>`).join("")+
+      `<div class="abxg">Alle Bausteine</div><div class="abxreg">${Object.entries(ABX_REG).map(([k,[n,t]])=>`<div>${rg(k)}<span><b>${n}:</b> ${t}</span></div>`).join("")}</div>`+
+      `<p class="abxq" style="margin-top:4px;line-height:2">Legende: <span class="need need-nein">keine AB</span> <span class="need need-kann">AB optional</span> nur bei Risiko <span class="need need-ja">Antibiotika</span> <span class="need need-breit">breit, sofort</span></p>`+
+      H.studie("STOP-IT (Sawyer RG et al., N Engl J Med 2015): Nach adäquater Fokussanierung waren etwa 4 Tage Antibiotika einer längeren Gabe nicht unterlegen.")+
+      H.unsicher("Präparate sind Beispiele aus den Leitlinien. Maßgeblich sind lokale Resistenzlage und Hausstandard (ABS-Team). Die PEG-Leitlinie von 2018 ist abgelaufen, eine Neufassung habe ich nicht gefunden. Die Dauerangaben der Tokyo Guidelines 2018 stammen aus Zusammenfassung und Sekundärquellen. Für Leberabszess und Netzinfektion gibt es keine deutsche Leitlinienempfehlung: Drainage und Therapie nach Kultur."),
     stimmt:H.stimmt("Antibiotika bis das CRP normal ist","stimmt nicht","Nach erfolgreicher Fokussanierung reicht meist eine kurze Therapie (PEG-Stufen 1–3: 1–5 Tage).")+
       H.stimmt("Jede Pankreatitis braucht Antibiotika","stimmt nicht","Keine Prophylaxe; erst bei Verdacht auf Infektion.")+
       H.stimmt("Nach Abszessspaltung immer Antibiotika","stimmt nicht","Nach ausreichender Drainage nicht routinemäßig.")+

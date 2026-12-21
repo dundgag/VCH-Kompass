@@ -467,7 +467,7 @@ function viewEntry(typ,id){
     if(key==="klassifikation" && !body) body = linksHtml(e,"score");
     if(!body && e.status!=="geplant") return;
     num++;
-    html += `<details class="sec"${num<=2&&body?" open":""}><summary><span class="n">${num}</span><span class="st">${esc(label)}</span></summary><div class="body">${body||`<p class="empty">Folgt.</p>`}</div></details>`;
+    html += `<details class="sec"${num<=2&&body?" open":""}><summary><span class="n">${num}</span><span class="st">${esc((e.labels&&e.labels[key])||label)}</span></summary><div class="body">${body||`<p class="empty">Folgt.</p>`}</div></details>`;
   });
   // Links bei Typen ohne eigenen Link-Abschnitt
   if(!t.sections.some(s=>s[0]==="links") && e.links.length) html += `<div class="group-title">Siehe auch</div>${linksHtml(e)}`;
