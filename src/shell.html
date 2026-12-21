@@ -635,7 +635,7 @@ function route(){
   else if(a==="organ") viewOrgan(b);
   else if(a==="ops") viewList("op","Operationen","Steckbriefe der wichtigsten Eingriffe","group");
   else if(a==="notfaelle") viewList("notfall","Notfälle","Vom Leitsymptom zur Entscheidung");
-  else if(a==="periop") viewList("periop","Perioperativ","Vor, während und nach der Operation");
+  else if(a==="periop" && !b) viewList("periop","Perioperativ","Vor, während und nach der Operation");
   else if(a==="scores") viewList("score","Klassifikationen und Scores","Erklärt, wo sinnvoll als Rechner","group");
   else if(a==="lernen" && b==="karten") viewKarten(c);
   else if(a==="lernen" && b==="quiz") viewQuiz();
