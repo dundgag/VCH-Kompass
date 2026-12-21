@@ -60,6 +60,18 @@ const LL = {
   nebenniere: {t:"S2k-Leitlinie Operative Therapie von Nebennierentumoren (CAEK/DGAV), AWMF 088-008, Version vom 17.12.2017",
     u:"https://register.awmf.org/de/leitlinien/detail/088-008", kurz:"S2k Nebennierentumoren 2017", gebiet:"Endokrin",
     hinweis:"Laut AWMF länger als 5 Jahre nicht aktualisiert, die Überarbeitung läuft."},
+  gib: {t:"S2k-Leitlinie Gastrointestinale Blutung (DGVS), AWMF 021-028, Version 2.0, Dezember 2025",
+    u:"https://www.dgvs.de/leitlinien/endoskopie-notfall/gastrointestinale-blutung/", kurz:"S2k GI-Blutung 2.0 (2025)", gebiet:"Notfall"},
+  wsesUlkus: {t:"Tarasconi A et al.: Perforated and bleeding peptic ulcer: WSES guidelines. World J Emerg Surg 2020;15:3",
+    u:"https://doi.org/10.1186/s13017-019-0283-9", kurz:"WSES Ulkusperforation und -blutung 2020 (international)", gebiet:"Notfall"},
+  esvs: {t:"ESVS 2025 Clinical Practice Guidelines on the Management of Diseases of the Mesenteric and Renal Arteries and Veins. Eur J Vasc Endovasc Surg 2025;70:153–218",
+    u:"https://doi.org/10.1016/j.ejvs.2025.06.010", kurz:"ESVS Mesenterialgefäße 2025 (international)", gebiet:"Notfall"},
+  wsacs: {t:"Kirkpatrick AW et al.: Intra-abdominal hypertension and the abdominal compartment syndrome: updated consensus definitions and clinical practice guidelines from the World Society of the Abdominal Compartment Syndrome. Intensive Care Med 2013;39:1190–1206",
+    u:"https://doi.org/10.1007/s00134-013-2906-z", kurz:"WSACS Kompartmentsyndrom 2013 (international)", gebiet:"Notfall"},
+  ehsClosure: {t:"Muysoms FE et al.: European Hernia Society guidelines on the closure of abdominal wall incisions. Hernia 2015;19:1–24",
+    u:"https://doi.org/10.1007/s10029-014-1342-5", kurz:"EHS Bauchdeckenverschluss 2015 (international)", gebiet:"Hernie"},
+  wsesHernie: {t:"Birindelli A et al.: 2017 update of the WSES guidelines for emergency repair of complicated abdominal wall hernias. World J Emerg Surg 2017;12:37",
+    u:"https://doi.org/10.1186/s13017-017-0149-y", kurz:"WSES Notfall-Hernien 2017 (international)", gebiet:"Hernie"},
   herniasurgeDE: {t:"Weyhe D et al.: HerniaSurge – Kommentar der CAH/DGAV und der Deutschen Herniengesellschaft. Chirurg 2018;89:631–638",
     u:"https://doi.org/10.1007/s00104-018-0673-7", kurz:"DGAV/DHG-Kommentar zu HerniaSurge", gebiet:"Hernie"}
 };
