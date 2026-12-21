@@ -20,6 +20,10 @@ const LL = {
   wsesIleus: {t:"ten Broek RPG et al.: Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the evidence-based guidelines from the World Society of Emergency Surgery. World J Emerg Surg 2018;13:24",
     u:"https://doi.org/10.1186/s13017-018-0185-2", kurz:"WSES Adhäsionsileus 2017 (international)", gebiet:"Notfall",
     hinweis:"Eine deutsche AWMF-Leitlinie zum Ileus gibt es nicht. Diese internationale Leitlinie ist hier die Grundlage."},
+  krk: {t:"S3-Leitlinie Kolorektales Karzinom, Leitlinienprogramm Onkologie (Deutsche Krebsgesellschaft, Deutsche Krebshilfe, AWMF), AWMF 021-007OL, Version 3.0, 2025",
+    u:"https://www.leitlinienprogramm-onkologie.de/leitlinien/kolorektales-karzinom", kurz:"S3 Kolorektales Karzinom 3.0 (2025)", gebiet:"Onkologie"},
+  krkDAE: {t:"Zusammenfassung der S3-Leitlinie Kolorektales Karzinom Version 3.0. Dtsch Arztebl Int 2025;122:729–734",
+    u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC12947252/", kurz:"Ärzteblatt-Zusammenfassung KRK 2025", gebiet:"Onkologie"},
   herniasurgeDE: {t:"Weyhe D et al.: HerniaSurge – Kommentar der CAH/DGAV und der Deutschen Herniengesellschaft. Chirurg 2018;89:631–638",
     u:"https://doi.org/10.1007/s00104-018-0673-7", kurz:"DGAV/DHG-Kommentar zu HerniaSurge", gebiet:"Hernie"}
 };
