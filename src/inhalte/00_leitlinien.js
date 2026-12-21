@@ -24,6 +24,10 @@ const LL = {
     u:"https://www.leitlinienprogramm-onkologie.de/leitlinien/kolorektales-karzinom", kurz:"S3 Kolorektales Karzinom 3.0 (2025)", gebiet:"Onkologie"},
   krkDAE: {t:"Zusammenfassung der S3-Leitlinie Kolorektales Karzinom Version 3.0. Dtsch Arztebl Int 2025;122:729–734",
     u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC12947252/", kurz:"Ärzteblatt-Zusammenfassung KRK 2025", gebiet:"Onkologie"},
+  magen: {t:"S3-Leitlinie Diagnostik und Therapie der Adenokarzinome des Magens und ösophagogastralen Übergangs, Leitlinienprogramm Onkologie, AWMF 032-009OL, Version 3.1, Oktober 2025",
+    u:"https://www.leitlinienprogramm-onkologie.de/leitlinien/magenkarzinom/", kurz:"S3 Magenkarzinom 3.1 (2025)", gebiet:"Onkologie"},
+  oesophagus: {t:"S3-Leitlinie Diagnostik und Therapie der Plattenepithelkarzinome und Adenokarzinome des Ösophagus, Leitlinienprogramm Onkologie, AWMF 021-023OL, Version 4.0, Dezember 2023",
+    u:"https://www.leitlinienprogramm-onkologie.de/leitlinien/oesophaguskarzinom/", kurz:"S3 Ösophaguskarzinom 4.0 (2023)", gebiet:"Onkologie"},
   herniasurgeDE: {t:"Weyhe D et al.: HerniaSurge – Kommentar der CAH/DGAV und der Deutschen Herniengesellschaft. Chirurg 2018;89:631–638",
     u:"https://doi.org/10.1007/s00104-018-0673-7", kurz:"DGAV/DHG-Kommentar zu HerniaSurge", gebiet:"Hernie"}
 };
