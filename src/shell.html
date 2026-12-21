@@ -95,6 +95,7 @@ details.sec .body{padding:0 14px 14px}
 .box b.lbl{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.6px;margin-bottom:2px}
 .rec{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px}
 .rec .g{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;margin-bottom:4px;color:#fff}
+.g-S{background:#2f7d4f}.g-W{background:#7a7f86}.g-GP{background:#6b4fa0}
 .g-A{background:#2f7d4f}.g-B{background:#2b6cb0}.g-0{background:#7a7f86}.g-EK{background:#6b4fa0}
 .src{font-size:14px;padding-left:18px}
 .src li{margin-bottom:6px}
@@ -180,7 +181,8 @@ const H = {
   // Leitlinienempfehlung; Grad: A | B | 0 | EK
   rec(grad, text, ll){
     const n = {A:"Empfehlungsgrad A – starke Empfehlung („soll“)",B:"Empfehlungsgrad B – Empfehlung („sollte“)",
-      "0":"Empfehlungsgrad 0 – offene Empfehlung („kann“)",EK:"Expertenkonsens"}[grad];
+      "0":"Empfehlungsgrad 0 – offene Empfehlung („kann“)",EK:"Expertenkonsens",
+      S:"Starke Empfehlung (international, GRADE)",W:"Schwache Empfehlung (international, GRADE)",GP:"Gute klinische Praxis (international)"}[grad];
     return `<div class="rec"><span class="g g-${grad}">${n}</span><div>${text}</div>${ll?`<div class="hint" style="margin:4px 0 0">${ll}</div>`:""}</div>`;
   },
   // schwächere Empfehlungen gebündelt
@@ -476,7 +478,7 @@ function linksHtml(e,only){
 /* Rechner */
 function calcHtml(e){
   return `<div class="list calc" style="padding:4px 14px" id="calc">${e.calc.items.map(it=>{
-    if(it.type==="select") return `<label style="display:block"><span class="lt">${esc(it.label)}</span><select data-id="${it.id}">${it.opts.map(([t,p])=>`<option value="${p}">${esc(t)} (${p})</option>`).join("")}</select></label>`;
+    if(it.type==="select") return `<label style="display:block"><span class="lt">${esc(it.label)}</span><select data-id="${it.id}">${it.opts.map(([t,p])=>`<option value="${esc(p)}">${esc(t)}${typeof p==="number"?` (${p})`:""}</option>`).join("")}</select></label>`;
     if(it.type==="number") return `<label style="display:block"><span class="lt">${esc(it.label)}</span><input type="number" inputmode="decimal" data-id="${it.id}"></label>`;
     return `<label><input type="checkbox" data-id="${it.id}" data-pts="${it.pts}"><span class="lt">${esc(it.label)}</span><span class="pt">+${it.pts}</span></label>`;
   }).join("")}</div><div class="result" id="res"></div>`;
@@ -487,7 +489,7 @@ function bindCalc(e){
     let sum = 0; const vals = {};
     box.querySelectorAll("[data-id]").forEach(el=>{
       if(el.type==="checkbox"){ if(el.checked) sum += +el.dataset.pts; }
-      else if(el.tagName==="SELECT"){ sum += +el.value; }
+      else if(el.tagName==="SELECT"){ vals[el.dataset.id]=el.value; sum += parseFloat(el.value)||0; }
       else vals[el.dataset.id] = parseFloat(el.value);
     });
     const r = e.calc.compute ? e.calc.compute(vals,sum) : sum;
@@ -605,7 +607,7 @@ function viewInfo(){
     <p><b>So sind die Kapitel aufgebaut:</b> Oben steht immer die Kurzfassung für den Alltag, darunter die Tiefe für die Prüfung.</p>
     <p><b>Quellen:</b> Inhalte stützen sich auf deutsche Leitlinien (AWMF, DGAV, Leitlinienprogramm Onkologie), bei Medikamenten auf die Fachinformation. Studien sind als „Studie:“ gekennzeichnet. Unsichere Aussagen sind gelb markiert.</p>
     <p><b>Empfehlungsgrade:</b></p>
-    ${H.rec("A","Starke Empfehlung")}${H.rec("B","Empfehlung")}${H.rec("0","Offene Empfehlung")}${H.rec("EK","Konsens der Leitliniengruppe ohne ausreichende Studienlage")}
+    ${H.rec("A","Starke Empfehlung")}${H.rec("B","Empfehlung")}${H.rec("0","Offene Empfehlung")}${H.rec("EK","Konsens der Leitliniengruppe ohne ausreichende Studienlage")}<p style="margin-top:8px">Wo es keine deutsche Leitlinie gibt, stützen sich Kapitel auf internationale Leitlinien. Deren Empfehlungen sind als „stark“ oder „schwach“ (GRADE) gekennzeichnet.</p>
     <p style="margin-top:12px"><a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/leitlinien">Alle verwendeten Leitlinien</a></p><p style="margin-top:12px"><b>Wichtiger Hinweis:</b> Diese App dient dem Lernen. Sie ersetzt keine ärztliche Entscheidung im Einzelfall und nicht den Blick in die aktuelle Leitlinie oder Fachinformation.</p>
   </div>`;
 }

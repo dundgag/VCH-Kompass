@@ -11,6 +11,15 @@ const LL = {
     hinweis:"Laut AWMF länger als 5 Jahre nicht aktualisiert, die Überarbeitung läuft. Empfehlungen gelten bis zur Neufassung als Orientierung."},
   herniasurge: {t:"HerniaSurge Group: International guidelines for groin hernia management. Hernia 2018;22:1–165",
     u:"https://doi.org/10.1007/s10029-017-1668-x", kurz:"HerniaSurge 2018 (international)", gebiet:"Hernie"},
+  herniasurge23: {t:"Stabilini C et al.: Update of the international HerniaSurge guidelines for groin hernia management. BJS Open 2023;7:zrad080",
+    u:"https://doi.org/10.1093/bjsopen/zrad080", kurz:"HerniaSurge-Update 2023 (international)", gebiet:"Hernie"},
+  ehsNarbe: {t:"European Hernia Society: Midline incisional hernia guidelines. Br J Surg 2023;110:1732–1768",
+    u:"https://doi.org/10.1093/bjs/znad284", kurz:"EHS Narbenhernie 2023 (international)", gebiet:"Hernie"},
+  ehsNotfall: {t:"Stabilini C et al.: EHS Guidelines on the Management of Primary Ventral and Incisional Hernias Under Emergency Conditions. J Abdom Wall Surg 2026;5:16228",
+    u:"https://doi.org/10.3389/jaws.2026.16228", kurz:"EHS Notfall-Bauchwandhernie 2026 (international)", gebiet:"Hernie"},
+  wsesIleus: {t:"ten Broek RPG et al.: Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the evidence-based guidelines from the World Society of Emergency Surgery. World J Emerg Surg 2018;13:24",
+    u:"https://doi.org/10.1186/s13017-018-0185-2", kurz:"WSES Adhäsionsileus 2017 (international)", gebiet:"Notfall",
+    hinweis:"Eine deutsche AWMF-Leitlinie zum Ileus gibt es nicht. Diese internationale Leitlinie ist hier die Grundlage."},
   herniasurgeDE: {t:"Weyhe D et al.: HerniaSurge – Kommentar der CAH/DGAV und der Deutschen Herniengesellschaft. Chirurg 2018;89:631–638",
     u:"https://doi.org/10.1007/s00104-018-0673-7", kurz:"DGAV/DHG-Kommentar zu HerniaSurge", gebiet:"Hernie"}
 };
