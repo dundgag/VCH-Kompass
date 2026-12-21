@@ -119,6 +119,11 @@ const LL = {
   schmerz: {t:"S3-Leitlinie Behandlung akuter perioperativer und posttraumatischer Schmerzen (DGAI, DGSS u. a.), AWMF 001-025, Version 4.1, 2021/2022",
     u:"https://register.awmf.org/de/leitlinien/detail/001-025", kurz:"S3 Akutschmerz 2022", gebiet:"Perioperativ",
     hinweis:"Von 2021/2022; die Empfehlungen zur Viszeralchirurgie stammen aus dem eingriffsspezifischen Kapitel 4.3."}
+  ,peg: {t:"S2k-Leitlinie Kalkulierte parenterale Initialtherapie bakterieller Erkrankungen bei Erwachsenen – Update 2018 (PEG), AWMF 082-006; Kapitel 7: Eckmann C et al., Intraabdominelle Infektionen, GMS Infect Dis 2020;8:Doc13",
+    u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC7186812", kurz:"PEG kalkulierte Initialtherapie (IAI)", gebiet:"Perioperativ",
+    hinweis:"Laut AWMF abgelaufen; Stand Dezember 2026 keine Neufassung gefunden. Resistenzlage und Hausstandard gehen vor."},
+  tg18: {t:"Gomi H et al.: Tokyo Guidelines 2018: antimicrobial therapy for acute cholangitis and cholecystitis. J Hepatobiliary Pancreat Sci 2018;25:3–16",
+    u:"https://pubmed.ncbi.nlm.nih.gov/29090866/", kurz:"Tokyo Guidelines 2018 Antibiotika (international)", gebiet:"Galle"}
 };
 // Quelle aus der Liste holen
 const src = k => ({t:LL[k].t, u:LL[k].u});
