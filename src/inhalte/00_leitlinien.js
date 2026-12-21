@@ -112,6 +112,13 @@ const LL = {
     u:"https://doi.org/10.1016/j.actatropica.2009.11.001", kurz:"WHO-Konsens Echinokokkose 2010 (international)", gebiet:"Leber"},
   herniasurgeDE: {t:"Weyhe D et al.: HerniaSurge – Kommentar der CAH/DGAV und der Deutschen Herniengesellschaft. Chirurg 2018;89:631–638",
     u:"https://doi.org/10.1007/s00104-018-0673-7", kurz:"DGAV/DHG-Kommentar zu HerniaSurge", gebiet:"Hernie"}
+  ,anaemie: {t:"S3-Leitlinie Diagnostik und Therapie der Präoperativen Anämie (DGAI u. a.), AWMF 001-024, Version 2.0, 2026",
+    u:"https://register.awmf.org/de/leitlinien/detail/001-024", kurz:"S3 Präoperative Anämie 2026", gebiet:"Perioperativ"},
+  anaemieAI: {t:"Kroegel S, Henkelmann A, Kaufner L, von Heymann C: Kurzfassung S3-Leitlinie Diagnostik und Therapie der Präoperativen Anämie. Anästh Intensivmed 2026;67:283–288",
+    u:"https://www.ai-online.info/images/ai-ausgabe/2026/04-2026/AI_04-2026_Sonderbeitrag_Leitlinie_Kaufner_Kurzfassung.pdf", kurz:"Kurzfassung Anämie-LL (A&I 2026)", gebiet:"Perioperativ"},
+  schmerz: {t:"S3-Leitlinie Behandlung akuter perioperativer und posttraumatischer Schmerzen (DGAI, DGSS u. a.), AWMF 001-025, Version 4.1, 2021/2022",
+    u:"https://register.awmf.org/de/leitlinien/detail/001-025", kurz:"S3 Akutschmerz 2022", gebiet:"Perioperativ",
+    hinweis:"Von 2021/2022; die Empfehlungen zur Viszeralchirurgie stammen aus dem eingriffsspezifischen Kapitel 4.3."}
 };
 // Quelle aus der Liste holen
 const src = k => ({t:LL[k].t, u:LL[k].u});
