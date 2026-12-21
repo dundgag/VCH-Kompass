@@ -26,7 +26,7 @@
   // Colitis ulcerosa
   const u = K("colitis");
   u.s.therapie = u.s.therapie.replace(/<div class="box unsicher">.*?<\/div>$/s,
-    H.unsicher("Zum toxischen Megakolon und zur Technik der Notfallkolektomie waren im abgerufenen Teil keine nummerierten Empfehlungen sichtbar."));
+    H.unsicher("Zum toxischen Megakolon und zur Technik der Notfallkolektomie gibt es keine nummerierte Empfehlung. Der Hintergrundtext rät, Hypokaliämie und Hypomagnesiämie zu vermeiden und motilitätshemmende Medikamente abzusetzen."));
   u.s.leitlinie =
     H.rec("A","Freie oder gedeckte Perforation: Notfalloperation.","Empfehlung 6.4")+
     H.rec("A","Nicht endoskopisch resezierbare Läsionen mit Dysplasie oder Karzinom: Proktokolektomie.","Empfehlung 3.39")+
@@ -41,7 +41,8 @@
       "Rektumresektion nervenschonend und darmnah (B, 6.11); belassene Rektumschleimhaut höchstens 2 cm (6.12).",
       "Gestapelte und handgenähte Anastomose möglich, gestapelt funktionell etwas besser (0, 6.24).",
       "Keine Teilresektion bei refraktärer Kolitis, außer Ileorektostomie bei kaum entzündetem Rektum (6.23)."
-    ]);
+    ])+
+    H.rec("A","Akute Pouchitis: primär Ciprofloxacin oder Metronidazol; bei Versagen Kombination möglich (0); antibiotikarefraktär Budesonid (B).","Empfehlungen 6.28–6.30");
 
   // Ulkus
   const k = K("ulkus");
@@ -65,17 +66,26 @@
 
   // Schilddrüsenkarzinom
   const t = K("sd-ca");
-  t.s.leitlinie = H.unsicher("Die Grade stammen aus der Konsultationsfassung 1.01 (Februar 2025); die endgültige Fassung von 2025 kann einzelne Empfehlungen abweichend formulieren. Follikuläres und medulläres Karzinom: Grade hier nicht geprüft.")+
+  t.s.leitlinie = H.unsicher("Die Grade stammen aus der Konsultationsfassung 1.01 (Februar 2025); die endgültige Fassung von 2025 kann einzelne Empfehlungen abweichend formulieren. Medulläres und anaplastisches Karzinom: Grade hier noch nicht geprüft.")+
     H.rec("B","Thyreoidektomie beim PTC über 1 cm sowie bei Multifokalität, familiärer Form, extrathyreoidaler Ausdehnung, Metastasen oder aggressiver Variante.","Empfehlung 5.2")+
     H.rec("0","Hemithyreoidektomie in begründeten Fällen ohne Risikofaktoren.","Empfehlung 5.3")+
     H.rec("EK","cN1: zentrale Lymphadenektomie mit Thyreoidektomie.","Empfehlung 5.4")+
     H.rec("B","Prophylaktische zentrale Lymphadenektomie bei cN0-PTC über 1 cm nur mit entsprechender Expertise; keine Komplettierungs-Dissektion nach zufälligem cN0-Befund.","Empfehlungen 5.5, 5.6")+
     H.rec("EK","Laterale Dissektion bei Oberpoltumor, ausgedehntem zentralem Befall oder lateralen Metastasen; keine routinemäßige prophylaktische laterale Dissektion.","Empfehlungen 5.7, 5.8")+
     H.rec("EK","Mikrokarzinom ohne Risikofaktoren: aktive Überwachung (über 30 Jahre, nach Aufklärung) oder Hemithyreoidektomie; mit Risikofaktoren Thyreoidektomie.","Empfehlungen 5.13–5.15")+
-    H.recBundle("Weitere (ohne Grad in der Übersicht)",[
-      "Follikulär minimal invasiv unter 4 cm: Hemithyreoidektomie; ab 4 cm oder angioinvasiv: totale Thyreoidektomie.",
-      "Medullär: totale Thyreoidektomie mit beidseitiger zentraler Lymphadenektomie; laterale Dissektion nach Calcitonin.",
-      "Kinder und Jugendliche in spezialisierten Zentren (EK, 5.18)."
+    H.rec("A","Intraoperatives Neuromonitoring bei beidseitiger Schilddrüsenoperation; kontinuierliches Monitoring bei besonderem Risiko bevorzugt.","Empfehlung 5.30")+
+    H.recBundle("Follikuläres, onkozytäres und gering differenziertes Karzinom (EK)",[
+      "Minimal invasives FTC unter 4 cm ohne Angioinvasion: nur Hemithyreoidektomie; keine prophylaktische Lymphadenektomie (5.19, 5.20).",
+      "Minimal invasives FTC mit Angioinvasion oder ab 4 cm sowie breit invasives FTC: totale Thyreoidektomie (5.21, 5.23).",
+      "Breit invasives FTC mit Lymphknotenmetastasen: zentrale Kompartmentresektion (5.24).",
+      "Onkozytäres Karzinom: Thyreoidektomie unabhängig von der Tumorgröße (5.25).",
+      "Gering differenziertes Karzinom: vollständige Resektion mit systematischer Kompartmentresektion, auch bei M1 (5.27)."
+    ])+
+    H.recBundle("Radiojodtherapie (gebündelt)",[
+      "Entscheidung im interdisziplinären Tumorboard (EK, 5.31).",
+      "Zufälliges unifokales Mikrokarzinom ohne Risikofaktoren: keine weitere ablative Therapie (A, 5.32).",
+      "pT2 pNx/1 oder pT3: adjuvante Radiojodtherapie (B, 5.37); pT4: Radiojodtherapie (A, 5.38).",
+      "Minimal invasives FTC ohne Angioinvasion: keine Radiojodtherapie; mit Angioinvasion oder breit invasiv: Radiojodtherapie (EK, 5.40–5.42)."
     ]);
 
   // Analfistel
