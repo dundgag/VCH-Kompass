@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3a4429">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VCH Kompass">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>VCH Kompass – Viszeralchirurgie</title>
+<style>
+:root{
+  --bg:#ecebe0; --card:#f9f8f1; --ink:#1f2318; --muted:#5e6352; --line:#d8d6c4;
+  --brand:#3a4429; --brand2:#56642f; --accent:#a8842a; --accent-soft:#f1e8cf;
+  --ok:#4a6b2a; --warn:#b7791f; --info:#2b6cb0;
+  --r:14px; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+  --nav-h:60px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#14160f;--card:#1d2016;--ink:#e8e8dc;--muted:#a3a690;--line:#30342a;
+    --brand:#262d1b;--brand2:#9aab62;--accent:#d4ad4a;--accent-soft:#332c18;}
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+  -webkit-text-size-adjust:100%;word-wrap:break-word;overflow-wrap:anywhere}
+a{color:var(--brand2)}
+button{font:inherit;color:inherit}
+/* Kopf */
+header{position:sticky;top:0;z-index:20;background:
+  radial-gradient(ellipse 60px 22px at 12% 30%,rgba(28,32,18,.55),transparent 70%),
+  radial-gradient(ellipse 80px 26px at 48% 80%,rgba(92,104,58,.55),transparent 70%),
+  radial-gradient(ellipse 50px 18px at 78% 25%,rgba(122,108,66,.45),transparent 70%),
+  radial-gradient(ellipse 70px 20px at 95% 85%,rgba(28,32,18,.5),transparent 70%),
+  radial-gradient(ellipse 40px 16px at 30% 90%,rgba(122,108,66,.4),transparent 70%),
+  var(--brand);border-bottom:3px solid #262d1b;color:#fff;padding:calc(var(--safe-t) + 8px) 14px 10px;display:flex;align-items:center;gap:10px}
+header .back{background:none;border:0;color:#fff;font-size:22px;padding:2px 8px 2px 0;cursor:pointer;display:none}
+header .back.show{display:block}
+header h1{font-size:16px;text-transform:uppercase;letter-spacing:1.5px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.2px}
+header h1 small{display:block;font-size:11px;font-weight:400;opacity:.8;text-transform:none;letter-spacing:.3px}
+header .ibtn{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;width:36px;height:36px;font-size:17px;cursor:pointer;flex:none}
+#searchbar{display:none;background:var(--brand);padding:0 14px 10px;position:sticky;top:calc(var(--safe-t) + 58px);z-index:19}
+#searchbar.show{display:block}
+#searchbar input{width:100%;border:0;border-radius:10px;padding:10px 12px;font-size:16px;background:#fff;color:#1d2624}
+/* Inhalt */
+main{padding:14px 14px calc(var(--nav-h) + var(--safe-b) + 24px);max-width:760px;margin:0 auto}
+.h2{font-size:22px;font-weight:800;letter-spacing:.2px;margin:4px 0 4px;line-height:1.25}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;cursor:pointer;text-decoration:none;color:inherit;display:block;min-width:0}
+.tile b{display:block;font-size:15px;line-height:1.3}
+.tile span{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.oic{width:30px;height:30px;display:block;margin-bottom:6px;fill:none;stroke:var(--brand2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tile .ic{font-size:22px;margin-bottom:4px;display:block}
+.list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:14px}
+.row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line);text-decoration:none;color:inherit;min-width:0}
+.row:first-child{border-top:0}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:600;font-size:15px}
+.row .t span{display:block;font-size:12px;color:var(--muted)}
+.row .chev{color:var(--muted);flex:none}
+.group-title{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:18px 2px 6px;font-weight:600}
+.badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;background:var(--line);color:var(--muted);white-space:nowrap;flex:none}
+.badge.fertig{background:#dfe6cc;color:var(--ok)}
+.badge.entwurf{background:#fbefd5;color:var(--warn)}
+@media (prefers-color-scheme:dark){.badge.fertig{background:#1d3a28}.badge.entwurf{background:#3a3020}}
+/* Kapitel */
+.kurz{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;margin:0 0 14px}
+.kurz h3{margin:0 0 6px;font-size:15px;color:var(--accent)}
+details.sec{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+details.sec>summary{list-style:none;padding:12px 14px;font-weight:650;cursor:pointer;display:flex;gap:10px;align-items:center}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .n{width:24px;height:24px;border-radius:4px;background:var(--brand2);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+details.sec>summary .st{flex:1;min-width:0}
+details.sec>summary:after{content:"›";transform:rotate(90deg);color:var(--muted);transition:.2s}
+details.sec[open]>summary:after{transform:rotate(-90deg)}
+details.sec .body{padding:0 14px 14px}
+.body p{margin:0 0 10px}
+.body ul,.body ol{padding-left:20px;margin:0 0 10px}
+.empty{color:var(--muted);font-style:italic;font-size:14px}
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 12px;border:1px solid var(--line);border-radius:10px;max-width:100%}
+.tbl table{border-collapse:collapse;min-width:100%;font-size:14px}
+.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:normal;word-break:normal}
+.tbl th{background:var(--bg);font-weight:650;white-space:nowrap}
+.tbl.wide td{min-width:140px}
+.hint{font-size:12px;color:var(--muted);margin:-6px 0 12px}
+.box{border-radius:10px;padding:10px 12px;margin:0 0 10px;font-size:15px}
+.box.unsicher{background:#fff4d6;border-left:4px solid var(--warn)}
+.box.studie{background:#e6f0fb;border-left:4px solid var(--info)}
+.box.myth{background:var(--bg);border-left:4px solid var(--brand2)}
+@media (prefers-color-scheme:dark){.box.unsicher{background:#352c18}.box.studie{background:#1a2a3d}}
+.box b.lbl{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.6px;margin-bottom:2px}
+.rec{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px}
+.rec .g{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;margin-bottom:4px;color:#fff}
+.g-A{background:#2f7d4f}.g-B{background:#2b6cb0}.g-0{background:#7a7f86}.g-EK{background:#6b4fa0}
+.src{font-size:14px;padding-left:18px}
+.src li{margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-block;padding:6px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px;text-decoration:none;color:var(--brand2)}
+/* Rechner */
+.calc label{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.calc label:first-child{border-top:0}
+.calc label .lt{flex:1;min-width:0}
+.calc label .pt{color:var(--muted);font-size:13px;flex:none}
+.calc input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--brand2);margin-top:1px}
+.calc select,.calc input[type=number]{width:100%;font-size:16px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:4px}
+.result{position:sticky;bottom:calc(var(--nav-h) + var(--safe-b) + 8px);background:var(--brand);color:#fff;border-radius:var(--r);padding:12px 14px;margin-top:12px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.result .v{font-size:26px;font-weight:700}
+.result .i{font-size:14px;opacity:.92}
+/* Lernen */
+.flash{background:var(--card);border:1px solid var(--line);border-radius:18px;min-height:220px;padding:20px;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer;margin-bottom:12px}
+.flash .q{font-size:18px;font-weight:600}
+.flash .a{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);text-align:left}
+.flash .from{font-size:12px;color:var(--muted);margin-top:12px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{flex:1;min-width:0;border:0;border-radius:12px;padding:12px;font-weight:600;cursor:pointer;background:var(--brand2);color:#fff}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.bad{background:var(--accent)}
+.btn.ok{background:var(--ok)}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer}
+.opt.right{border-color:var(--ok);background:#dcefe3}
+.opt.wrong{border-color:var(--accent);background:var(--accent-soft)}
+@media (prefers-color-scheme:dark){.opt.right{background:#1d3a28}}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--brand2)}
+.stat{display:flex;justify-content:space-between;font-size:14px}
+/* Navigation unten */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:var(--safe-b)}
+nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;height:var(--nav-h);text-decoration:none;color:var(--muted);font-size:10.5px;gap:2px;min-width:0}
+nav a .ni{font-size:20px;line-height:1}
+nav a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+nav a.on{color:var(--accent);font-weight:600}
+footer.note{font-size:12px;color:var(--muted);text-align:center;margin-top:24px}
+</style>
+</head>
+<body>
+<header>
+  <button class="back" id="back" aria-label="Zurück">‹</button>
+  <h1 id="title">VCH Kompass<small>Viszeralchirurgie</small></h1>
+  <button class="ibtn" id="sbtn" aria-label="Suche">⌕</button>
+  <button class="ibtn" id="ibtn" aria-label="Info">i</button>
+</header>
+<div id="searchbar"><input id="q" type="search" placeholder="Suchen: Krankheit, OP, Score …" autocomplete="off"></div>
+<main id="app"></main>
+<nav id="nav">
+  <a href="#/organe" data-tab="organe"><span class="ni">◎</span><span>Organe</span></a>
+  <a href="#/ops" data-tab="ops"><span class="ni">✂︎</span><span>OPs</span></a>
+  <a href="#/notfaelle" data-tab="notfaelle"><span class="ni">⚠︎</span><span>Notfälle</span></a>
+  <a href="#/periop" data-tab="periop"><span class="ni">⟳</span><span>Periop</span></a>
+  <a href="#/scores" data-tab="scores"><span class="ni">∑</span><span>Scores</span></a>
+  <a href="#/lernen" data-tab="lernen"><span class="ni">★</span><span>Lernen</span></a>
+</nav>
+
+<script>
+"use strict";
+/* =====================================================================
+   VCH Kompass – Lern- und Nachschlage-App Viszeralchirurgie
+   Aufbau:  1) Hilfsfunktionen für Inhalte   2) Daten   3) Ansichten
+            4) Lernmodus   5) Suche   6) Router
+   Inhalte werden blockweise ergänzt. status: "geplant" | "entwurf" | "fertig"
+   ===================================================================== */
+const VERSION = "0.2 – Block 1";
+
+/* ---------- 1) Hilfsfunktionen zum Schreiben von Inhalten ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const H = {
+  // Tabelle, waagerecht wischbar
+  tbl(head, rows, wide){
+    return `<div class="tbl${wide?" wide":""}"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${
+      rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` +
+      (head.length>2?`<p class="hint">↔ Tabelle seitlich wischen</p>`:"");
+  },
+  unsicher: t => `<div class="box unsicher"><b class="lbl">Unsicher</b>${t}</div>`,
+  studie: t => `<div class="box studie"><b class="lbl">Studie:</b>${t}</div>`,
+  // „Stimmt das?“ – Regel aus dem Alltag, Bewertung, Begründung
+  stimmt: (regel, urteil, text) => `<div class="box myth"><b class="lbl">„${regel}“ – ${urteil}</b>${text}</div>`,
+  // Leitlinienempfehlung; Grad: A | B | 0 | EK
+  rec(grad, text, ll){
+    const n = {A:"Empfehlungsgrad A – starke Empfehlung („soll“)",B:"Empfehlungsgrad B – Empfehlung („sollte“)",
+      "0":"Empfehlungsgrad 0 – offene Empfehlung („kann“)",EK:"Expertenkonsens"}[grad];
+    return `<div class="rec"><span class="g g-${grad}">${n}</span><div>${text}</div>${ll?`<div class="hint" style="margin:4px 0 0">${ll}</div>`:""}</div>`;
+  },
+  // schwächere Empfehlungen gebündelt
+  recBundle: (titel, items) => `<details class="sec" style="margin-top:6px"><summary><span class="st">${titel}</span></summary><div class="body"><ul>${items.map(i=>`<li>${i}</li>`).join("")}</ul></div></details>`,
+  link: (typ,id,txt) => `<a href="#/${typ}/${id}">${txt}</a>`
+};
+
+/* ---------- 2) Daten ---------- */
+// Fester Aufbau eines Krankheitsbilds (auch für Notfälle)
+const K_SECTIONS = [
+  ["kurz","Das Wichtigste in Kürze"],["definition","Definition und Häufigkeit"],["anatomie","Anatomie"],
+  ["entstehung","Entstehung, Schritt für Schritt"],["klinik","Klinik"],["diagnostik","Diagnostik"],
+  ["klassifikation","Klassifikation"],["therapie","Therapie"],["komplikationen","Komplikationen"],
+  ["nachsorge","Nachsorge"],["stimmt","Stimmt das? Regeln aus dem Klinikalltag"],
+  ["pruefung","Prüfungsfallen und typische Prüfungsfragen"],["leitlinie","Leitlinie im Detail"],
+  ["links","Weiterführende Kapitel"],["quellen","Quellen"]
+];
+// Fester Aufbau einer Operation
+const OP_SECTIONS = [
+  ["indikation","Indikation und Kontraindikation"],["aufklaerung","Aufklärung"],
+  ["lagerung","Lagerung, Zugang, Trokarpositionen"],["schritte","Schritte der Operation"],
+  ["kritisch","Kritische Strukturen"],["komplikationen","Typische Komplikationen und Management"],
+  ["nachbehandlung","Nachbehandlung"],["pruefung","Prüfungsfragen"],["quellen","Quellen"]
+];
+// Perioperativ und Scores: freie Abschnitte
+const P_SECTIONS = [["kurz","Das Wichtigste in Kürze"],["inhalt","Im Detail"],["stimmt","Stimmt das?"],["pruefung","Prüfungsfragen"],["quellen","Quellen"]];
+const S_SECTIONS = [["kurz","Wofür?"],["erklaerung","Erklärung"],["tabelle","Einteilung"],["pruefung","Prüfungsfragen"],["quellen","Quellen"]];
+
+const ORGAN_IC = {oesophagus:'<path d="M10 2v13c0 3 2 5 5 5h5M14 2v11c0 2 1 3 3 3h3"/><path d="M10 6h4M10 10h4" opacity=".5"/>',magen:'<path d="M9 2h3v4c0 1.5 1 2.5 3 2.5 3 0 5 2.5 5 5.5 0 4-3.5 7-8 7s-8-3-8-7c0-3 2-5 3-6.5C8 6.5 9 5.5 9 4z"/><path d="M8 13c1 3 4 4 7 3" opacity=".5"/>',duenndarm:'<path d="M3 5h15a2.5 2.5 0 0 1 0 5H6a2.5 2.5 0 0 0 0 5h12a2.5 2.5 0 0 1 0 5H8"/>',kolon:'<path d="M5 20V6c0-1.5 1-2 2-2h10c1 0 2 .5 2 2v9c0 2-1.5 2.5-3 2.5s-3 1-3 2.5v2"/><path d="M5 9h1.5M5 14h1.5M10 4v1.5M14 4v1.5M19 9h-1.5" opacity=".5"/>',prokto:'<path d="M8 2v9c0 3 2 5 4 5s4-2 4-5V2"/><path d="M10.5 16v3M13.5 16v3"/><ellipse cx="12" cy="20" rx="4" ry="1.6"/>',leber:'<path d="M3 9c0-3 3-5 7-5 5 0 11 .5 11 3.5 0 3-5 6.5-9 9.5-2 1.5-4 2-5 0C5 15 3 12 3 9z"/><path d="M12 4.5v7" opacity=".5"/>',galle:'<path d="M7 2c0 3 2 4 5 5M17 2c0 3-2 4-5 5M12 7v15"/><path d="M12 11c-2 0-3-1-4.5-1C5.5 10 4 12 4 14.5 4 17.5 6 19 8 19s3.5-2 3.5-4"/>',pankreas:'<path d="M3 14c0-3 2-5.5 4.5-5.5 3 0 4 2 7 2s4-2.5 6-2.5c1.2 0 1.8 1 1 2.2-1.2 2-4 3-7 4-3 1-5 3.5-8 3.5-2 0-3.5-1.5-3.5-3.7z"/><path d="M6.5 14c4 0 8-1.5 13-4" opacity=".5"/>',milz:'<path d="M8 4c5-1.5 11 3 11 9 0 5-4 8.5-8 7.5-3-.7-3-3-1-5 1.5-1.5 1.5-3 0-4C8 10 5 5 8 4z"/>',bauchwand:'<path d="M2 11h7M15 11h7M2 15h7M15 15h7M2 19h20"/><path d="M9 15v-4c0-5.5 6-5.5 6 0v4"/>',endokrin:'<path d="M11 9c-1-4-6-5-7-1-1 4 1 9 4 9 2 0 3-2 3-4zM13 9c1-4 6-5 7-1 1 4-1 9-4 9-2 0-3-2-3-4z"/><path d="M11 13h2M12 2v6" opacity=".6"/>',peritoneum:'<circle cx="12" cy="12" r="9"/><path d="M7 12c2-3.5 8-3.5 10 0-2 3.5-8 3.5-10 0z" opacity=".6"/>'};
+const organIc = id => `<svg class="oic" viewBox="0 0 24 24" aria-hidden="true">${ORGAN_IC[id]||""}</svg>`;
+const ORGANE = [
+  {id:"oesophagus",name:"Ösophagus"},{id:"magen",name:"Magen"},{id:"duenndarm",name:"Dünndarm"},
+  {id:"kolon",name:"Kolon und Rektum"},{id:"prokto",name:"Proktologie"},{id:"leber",name:"Leber"},
+  {id:"galle",name:"Gallenwege"},{id:"pankreas",name:"Pankreas"},{id:"milz",name:"Milz"},
+  {id:"bauchwand",name:"Bauchwand und Hernien"},{id:"endokrin",name:"Endokrine Chirurgie",sub:"Schilddrüse, Nebenschilddrüse, Nebenniere"},
+  {id:"peritoneum",name:"Peritoneum"}
+];
+
+// Kurzform zum Anlegen geplanter Einträge
+const plan = (id,title,extra={}) => Object.assign({id,title,status:"geplant",syn:[],s:{},sources:[],links:[],cards:[],quiz:[]},extra);
+
+const KRANKHEITEN = [
+  // Ösophagus
+  plan("gerd","Gastroösophageale Refluxkrankheit",{organ:"oesophagus",syn:["GERD","Reflux","Hiatushernie"]}),
+  plan("achalasie","Achalasie",{organ:"oesophagus"}),
+  plan("zenker","Zenker-Divertikel",{organ:"oesophagus"}),
+  plan("oesophagus-ca","Ösophaguskarzinom",{organ:"oesophagus",block:"Onkologie"}),
+  plan("boerhaave","Boerhaave-Syndrom",{organ:"oesophagus"}),
+  // Magen
+  plan("ulkus","Gastroduodenale Ulkuskrankheit",{organ:"magen"}),
+  plan("magen-ca","Magenkarzinom",{organ:"magen",block:"Onkologie"}),
+  plan("gist","GIST",{organ:"magen",syn:["gastrointestinaler Stromatumor"]}),
+  // Dünndarm
+  plan("crohn","Morbus Crohn",{organ:"duenndarm",syn:["CED"]}),
+  plan("meckel","Meckel-Divertikel",{organ:"duenndarm"}),
+  plan("net","Neuroendokrine Tumoren",{organ:"duenndarm",syn:["NET","Karzinoid"]}),
+  // Kolon und Rektum
+  plan("appendizitis","Appendizitis",{organ:"kolon",block:"Häufige Themen",syn:["Blinddarmentzündung"],links:[["score","alvarado"]]}),
+  plan("divertikulitis","Divertikelkrankheit und Divertikulitis",{organ:"kolon",block:"Häufige Themen",syn:["Sigmadivertikulitis","CDD"],links:[["score","cdd"]]}),
+  plan("crc","Kolorektales Karzinom",{organ:"kolon",block:"Onkologie",syn:["Kolonkarzinom","Rektumkarzinom","KRK"]}),
+  plan("colitis","Colitis ulcerosa",{organ:"kolon",syn:["CED"]}),
+  // Proktologie
+  plan("haemorrhoiden","Hämorrhoidalleiden",{organ:"prokto",block:"Proktologie",links:[["score","goligher"]]}),
+  plan("fissur","Analfissur",{organ:"prokto",block:"Proktologie"}),
+  plan("fistel","Analabszess und Analfistel",{organ:"prokto",block:"Proktologie"}),
+  plan("pilonidal","Sinus pilonidalis",{organ:"prokto",block:"Proktologie"}),
+  plan("anal-ca","Analkarzinom",{organ:"prokto",block:"Proktologie"}),
+  // Leber
+  plan("hcc","Hepatozelluläres Karzinom",{organ:"leber",block:"Onkologie",syn:["HCC"]}),
+  plan("lebermeta","Lebermetastasen",{organ:"leber",block:"Onkologie"}),
+  plan("leberzysten","Leberzysten und Echinokokkose",{organ:"leber"}),
+  // Gallenwege
+  plan("cholezystolithiasis","Cholezystolithiasis und Cholezystitis",{organ:"galle",block:"Häufige Themen",syn:["Gallensteine","Gallenkolik"],links:[["score","tokyo"]]}),
+  plan("choledocholithiasis","Choledocholithiasis und Cholangitis",{organ:"galle"}),
+  plan("klatskin","Gallengangskarzinom",{organ:"galle",block:"Onkologie",syn:["Klatskin-Tumor","CCC"],links:[["score","bismuth"]]}),
+  plan("gb-ca","Gallenblasenkarzinom",{organ:"galle",block:"Onkologie"}),
+  // Pankreas
+  plan("pankreatitis-akut","Akute Pankreatitis",{organ:"pankreas",links:[["score","atlanta"]]}),
+  plan("pankreatitis-chron","Chronische Pankreatitis",{organ:"pankreas"}),
+  plan("pankreas-ca","Pankreaskarzinom",{organ:"pankreas",block:"Onkologie"}),
+  plan("ipmn","Zystische Pankreasneoplasien",{organ:"pankreas",syn:["IPMN"]}),
+  // Milz
+  plan("milzruptur","Milzverletzung",{organ:"milz",syn:["Milzruptur"]}),
+  plan("splenektomie-ind","Indikationen zur Splenektomie",{organ:"milz"}),
+  // Bauchwand
+  plan("leistenhernie","Leistenhernie",{organ:"bauchwand",block:"Häufige Themen",links:[["score","ehs"]]}),
+  plan("narbenhernie","Narbenhernie",{organ:"bauchwand",block:"Häufige Themen",links:[["score","ehs"]]}),
+  plan("nabelhernie","Nabelhernie und epigastrische Hernie",{organ:"bauchwand"}),
+  plan("schenkelhernie","Schenkelhernie",{organ:"bauchwand"}),
+  // Endokrin
+  plan("struma","Struma nodosa",{organ:"endokrin",block:"Endokrin"}),
+  plan("sd-ca","Schilddrüsenkarzinom",{organ:"endokrin",block:"Endokrin"}),
+  plan("phpt","Primärer Hyperparathyreoidismus",{organ:"endokrin",block:"Endokrin",syn:["pHPT"]}),
+  plan("nebenniere","Nebennierentumoren",{organ:"endokrin",block:"Endokrin",syn:["Phäochromozytom","Conn","Inzidentalom"]}),
+  // Peritoneum
+  plan("peritonitis","Peritonitis",{organ:"peritoneum"}),
+  plan("peritonealkarzinose","Peritonealkarzinose",{organ:"peritoneum",block:"Onkologie",syn:["HIPEC"]})
+];
+
+const NOTFAELLE = [
+  plan("akutes-abdomen","Akutes Abdomen",{block:"Häufige Themen"}),
+  plan("ileus","Ileus",{block:"Häufige Themen",syn:["Darmverschluss","Subileus"]}),
+  plan("perforation","Perforation eines Hohlorgans",{syn:["freie Luft"]}),
+  plan("ogib","Obere GI-Blutung",{links:[["score","forrest"]]}),
+  plan("ugib","Untere GI-Blutung"),
+  plan("insuffizienz","Anastomoseninsuffizienz"),
+  plan("platzbauch","Platzbauch",{syn:["Fasziendehiszenz"]}),
+  plan("inkarzeration","Inkarzerierte Hernie"),
+  plan("mesenterialischaemie","Akute Mesenterialischämie"),
+  plan("acs","Abdominelles Kompartmentsyndrom",{syn:["ACS","intraabdominelle Hypertension"]})
+];
+
+const OPS = [
+  plan("cholezystektomie","Laparoskopische Cholezystektomie",{group:"Galle",block:"Häufige Themen",syn:["LCE","Critical View of Safety"]}),
+  plan("appendektomie","Appendektomie",{group:"Kolon",block:"Häufige Themen",syn:["LAE"]}),
+  plan("hemikolektomie-re","Hemikolektomie rechts",{group:"Kolon"}),
+  plan("hemikolektomie-li","Hemikolektomie links",{group:"Kolon"}),
+  plan("sigmaresektion","Sigmaresektion",{group:"Kolon"}),
+  plan("tme","Rektumresektion mit TME",{group:"Kolon",syn:["totale mesorektale Exzision"]}),
+  plan("stoma","Stomaanlage",{group:"Kolon",syn:["Ileostoma","Kolostoma"]}),
+  plan("gastrektomie","Gastrektomie",{group:"Oberer GI"}),
+  plan("oesophagektomie","Ösophagektomie",{group:"Oberer GI",syn:["Ivor-Lewis"]}),
+  plan("fundoplicatio","Fundoplicatio",{group:"Oberer GI",syn:["Nissen","Toupet"]}),
+  plan("whipple","Partielle Pankreatikoduodenektomie",{group:"Pankreas",syn:["Whipple","PPPD"]}),
+  plan("lichtenstein","Hernienreparation nach Lichtenstein",{group:"Hernie",block:"Häufige Themen"}),
+  plan("tapp","TAPP",{group:"Hernie",block:"Häufige Themen",syn:["transabdominelle präperitoneale Plastik"]}),
+  plan("tep","TEP",{group:"Hernie",block:"Häufige Themen",syn:["total extraperitoneale Plastik"]}),
+  plan("thyreoidektomie","Thyreoidektomie",{group:"Endokrin",syn:["Schilddrüsenoperation"]})
+];
+
+const PERIOP = [
+  plan("eras","ERAS / Fast Track"),plan("abx","Antibiotikaprophylaxe"),plan("thrombose","Thromboseprophylaxe"),
+  plan("ernaehrung","Perioperative Ernährung"),plan("drainagen","Drainagen und Sonden"),plan("wunde","Wundmanagement"),
+  plan("stomaversorgung","Stomaversorgung"),plan("aufklaerung","Aufklärung")
+];
+
+// Scores: calc = {items:[{id,label,pts}|{id,label,type:"select",opts:[[text,pts]]}], interpret:(summe)=>text}
+const SCORES = [
+  plan("tnm","TNM und UICC-Stadien",{group:"Onkologie"}),
+  {id:"clavien",title:"Clavien-Dindo-Klassifikation",group:"Komplikationen",status:"entwurf",syn:["Komplikationen"],
+    s:{
+      kurz:`<p>Teilt postoperative Komplikationen danach ein, <b>welche Behandlung sie brauchten</b>. Je aufwendiger die Behandlung, desto höher der Grad.</p>`,
+      tabelle: H.tbl(["Grad","Bedeutung"],[
+        ["I","Abweichung vom normalen Verlauf ohne medikamentöse (außer erlaubten), endoskopische, radiologische oder chirurgische Behandlung. Erlaubt sind z. B. Antiemetika, Antipyretika, Analgetika, Diuretika, Elektrolyte und Physiotherapie, ebenso eine am Bett eröffnete Wundinfektion."],
+        ["II","Medikamentöse Behandlung über Grad I hinaus, einschließlich Bluttransfusion und parenteraler Ernährung."],
+        ["IIIa","Intervention (chirurgisch, endoskopisch, radiologisch) <b>ohne</b> Allgemeinanästhesie."],
+        ["IIIb","Intervention <b>in</b> Allgemeinanästhesie."],
+        ["IVa","Lebensbedrohliche Komplikation mit Versagen eines Organs (inkl. Dialyse), Intensivstation."],
+        ["IVb","Multiorganversagen."],
+        ["V","Tod des Patienten."],
+        ["Zusatz „d“","Komplikation besteht bei Entlassung fort (disability)."]
+      ]),
+      pruefung:`<p>Typische Frage: Ein Patient braucht nach Sigmaresektion eine CT-gesteuerte Abszessdrainage in Lokalanästhesie – welcher Grad? <b>IIIa</b>, weil interveniert wurde, aber ohne Allgemeinanästhesie.</p>`
+    },
+    sources:[{t:"Studie: Dindo D, Demartines N, Clavien PA. Classification of surgical complications. Ann Surg 2004;240:205–213",u:"https://pubmed.ncbi.nlm.nih.gov/15273542/"}],
+    links:[],
+    cards:[{q:"Clavien-Dindo: Revision in Vollnarkose wegen Nachblutung – welcher Grad?",a:"IIIb – Intervention in Allgemeinanästhesie."},
+           {q:"Clavien-Dindo: Was bedeutet Grad II?",a:"Medikamentöse Behandlung über die „erlaubten“ Mittel hinaus, inkl. Bluttransfusion und parenteraler Ernährung."}],
+    quiz:[{q:"Wundinfektion, am Bett eröffnet, sonst keine Behandlung. Clavien-Dindo-Grad?",o:["I","II","IIIa","IIIb"],c:0,e:"Eine am Bett eröffnete Wundinfektion zählt ausdrücklich zu Grad I."}]
+  },
+  {id:"alvarado",title:"Alvarado-Score",group:"Notfall",status:"entwurf",syn:["MANTRELS","Appendizitis-Score"],
+    s:{
+      kurz:`<p>Schätzt die Wahrscheinlichkeit einer <b>akuten Appendizitis</b> aus Anamnese, Befund und Labor (Merkwort MANTRELS). Er ersetzt weder Untersuchung noch Bildgebung.</p>`,
+      erklaerung:`<p>Acht Kriterien, zusammen höchstens 10 Punkte. Die Grenzwerte unten stammen aus der Originalarbeit; in späteren Arbeiten werden sie teils anders gesetzt.</p>`+
+        H.unsicher("Die Einordnung der Punktbereiche wird in der Literatur nicht einheitlich verwendet. Die Stellung des Scores in der Leitlinie wird mit dem Kapitel Appendizitis ergänzt.")
+    },
+    calc:{items:[
+      {id:"m",label:"Migration des Schmerzes in den rechten Unterbauch",pts:1},
+      {id:"a",label:"Appetitlosigkeit",pts:1},
+      {id:"n",label:"Übelkeit oder Erbrechen",pts:1},
+      {id:"t",label:"Druckschmerz im rechten Unterbauch",pts:2},
+      {id:"r",label:"Loslassschmerz",pts:1},
+      {id:"e",label:"Temperatur ≥ 37,3 °C",pts:1},
+      {id:"l",label:"Leukozytose > 10 000/µl",pts:2},
+      {id:"s",label:"Linksverschiebung (> 75 % Neutrophile)",pts:1}
+    ], interpret:p => p<=4?"Appendizitis eher unwahrscheinlich":p<=6?"Appendizitis möglich – weitere Diagnostik":p<=8?"Appendizitis wahrscheinlich":"Appendizitis sehr wahrscheinlich"},
+    sources:[{t:"Studie: Alvarado A. A practical score for the early diagnosis of acute appendicitis. Ann Emerg Med 1986;15:557–564",u:"https://pubmed.ncbi.nlm.nih.gov/3963537/"}],
+    links:[["k","appendizitis"],["notfall","akutes-abdomen"]],
+    cards:[{q:"Wofür steht MANTRELS (Alvarado-Score)?",a:"Migration, Anorexie, Nausea/Erbrechen, Tenderness (Druckschmerz rechter Unterbauch), Rebound (Loslassschmerz), Elevated temperature, Leukozytose, Shift (Linksverschiebung)."},
+           {q:"Welche zwei Alvarado-Kriterien zählen je 2 Punkte?",a:"Druckschmerz im rechten Unterbauch und Leukozytose."}],
+    quiz:[{q:"Wie viele Punkte hat der Alvarado-Score höchstens?",o:["8","10","12","15"],c:1,e:"Acht Kriterien, zwei davon zählen doppelt – zusammen 10 Punkte."}]
+  },
+  plan("hinchey","Hinchey-Klassifikation",{group:"Notfall"}),
+  plan("cdd","CDD-Klassifikation der Divertikelkrankheit",{group:"Notfall",syn:["Classification of Diverticular Disease"]}),
+  plan("tokyo","Tokyo-Kriterien (Cholezystitis, Cholangitis)",{group:"Notfall",syn:["TG18"]}),
+  plan("forrest","Forrest-Klassifikation",{group:"Notfall"}),
+  plan("atlanta","Atlanta-Klassifikation der Pankreatitis",{group:"Notfall"}),
+  plan("childpugh","Child-Pugh-Score",{group:"Leber"}),
+  plan("meld","MELD-Score",{group:"Leber"}),
+  plan("siewert","Siewert-Klassifikation",{group:"Onkologie",syn:["AEG"]}),
+  plan("bismuth","Bismuth-Corlette-Klassifikation",{group:"Onkologie"}),
+  plan("ehs","EHS-Hernienklassifikation",{group:"Hernie"}),
+  plan("goligher","Goligher-Einteilung der Hämorrhoiden",{group:"Proktologie"})
+];
+
+// Inhalte eintragen: ergänzt einen angelegten Eintrag
+function fill(typ,id,data){
+  const list={k:KRANKHEITEN,notfall:NOTFAELLE,op:OPS,periop:PERIOP,score:SCORES}[typ];
+  const e=list.find(x=>x.id===id); if(!e) throw new Error("Unbekannt: "+typ+"/"+id);
+  Object.assign(e,{status:"fertig"},data);
+}
+/*@@INHALTE@@*/
+// Typ-Register: Wo liegt was, wie heißt der Abschnittsaufbau?
+const TYPES = {
+  k:      {list:KRANKHEITEN,sections:K_SECTIONS,label:"Krankheitsbild"},
+  notfall:{list:NOTFAELLE,sections:K_SECTIONS,label:"Notfall"},
+  op:     {list:OPS,sections:OP_SECTIONS,label:"Operation"},
+  periop: {list:PERIOP,sections:P_SECTIONS,label:"Perioperativ"},
+  score:  {list:SCORES,sections:S_SECTIONS,label:"Score"}
+};
+const find = (typ,id) => (TYPES[typ]||{list:[]}).list.find(e=>e.id===id);
+const ALL = () => Object.entries(TYPES).flatMap(([typ,t])=>t.list.map(e=>({typ,e})));
+
+/* ---------- Speicher (Lernfortschritt, lokal) ---------- */
+const STORE_KEY = "vch.v1";
+let store = {cards:{},quiz:{r:0,n:0},seen:{}};
+try{ const raw = localStorage.getItem(STORE_KEY); if(raw) store = Object.assign(store, JSON.parse(raw)); }catch(e){}
+const save = () => { try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }catch(e){} };
+
+/* ---------- 3) Ansichten ---------- */
+const $app = document.getElementById("app");
+const setHead = (t,sub,back) => {
+  document.getElementById("title").innerHTML = `${esc(t)}${sub?`<small>${esc(sub)}</small>`:""}`;
+  document.getElementById("back").classList.toggle("show",!!back);
+  document.title = t + " – VCH Kompass";
+};
+const badge = st => st==="geplant"?`<span class="badge">geplant</span>`:st==="entwurf"?`<span class="badge entwurf">Entwurf</span>`:"";
+const row = (href,t,sub,st) => `<a class="row" href="${href}"><div class="t"><b>${esc(t)}</b>${sub?`<span>${esc(sub)}</span>`:""}</div>${badge(st)}<span class="chev">›</span></a>`;
+
+function viewOrgane(){
+  setHead("VCH Kompass","Viszeralchirurgie");
+  $app.innerHTML = `<div class="h2">Organe</div><p class="sub">Krankheitsbilder nach Organ geordnet.</p>
+  <div class="grid">${ORGANE.map(o=>{
+    const n = KRANKHEITEN.filter(k=>k.organ===o.id);
+    const f = n.filter(k=>k.status!=="geplant").length;
+    return `<a class="tile" href="#/organ/${o.id}">${organIc(o.id)}<b>${esc(o.name)}</b><span>${n.length} Themen${f?` · ${f} verfügbar`:""}</span></a>`;
+  }).join("")}</div>${footer()}`;
+}
+function viewOrgan(id){
+  const o = ORGANE.find(x=>x.id===id); if(!o) return notFound();
+  setHead(o.name,o.sub||"Organ",true);
+  const ks = KRANKHEITEN.filter(k=>k.organ===id);
+  $app.innerHTML = `<div style="display:flex;gap:10px;align-items:center">${organIc(o.id)}<div class="h2">${esc(o.name)}</div></div>${o.sub?`<p class="sub">${esc(o.sub)}</p>`:""}
+    <div class="list">${ks.map(k=>row(`#/k/${k.id}`,k.title,k.syn.join(", "),k.status)).join("")}</div>`;
+}
+function viewList(typ,title,sub,groupKey){
+  setHead(title,sub);
+  const list = TYPES[typ].list;
+  let html = `<div class="h2">${esc(title)}</div><p class="sub">${esc(sub)}</p>`;
+  if(groupKey){
+    const groups = [...new Set(list.map(e=>e[groupKey]))];
+    html += groups.map(g=>`<div class="group-title">${esc(g)}</div><div class="list">${
+      list.filter(e=>e[groupKey]===g).map(e=>row(`#/${typ}/${e.id}`,e.title,e.syn.join(", "),e.status)).join("")}</div>`).join("");
+  } else {
+    html += `<div class="list">${list.map(e=>row(`#/${typ}/${e.id}`,e.title,e.syn.join(", "),e.status)).join("")}</div>`;
+  }
+  $app.innerHTML = html + footer();
+}
+
+function viewEntry(typ,id){
+  const t = TYPES[typ], e = find(typ,id); if(!e) return notFound();
+  const ctx = typ==="k" ? (ORGANE.find(o=>o.id===e.organ)||{}).name : t.label;
+  setHead(e.title,ctx,true);
+  store.seen[typ+":"+id] = Date.now(); save();
+  let html = `<div class="h2">${esc(e.title)}</div><p class="sub">${esc(t.label)}${e.syn.length?" · "+esc(e.syn.join(", ")):""} ${badge(e.status)}</p>`;
+  if(e.status==="geplant") html += `<div class="box unsicher"><b class="lbl">Noch in Arbeit</b>Dieses Kapitel ist angelegt, der Inhalt folgt${e.block?` im Inhaltsblock „${esc(e.block)}“`:""}. Der feste Aufbau ist unten schon zu sehen.</div>`;
+  // Kurzfassung oben hervorgehoben
+  if(e.s.kurz) html += `<div class="kurz"><h3>${esc(t.sections[0][1])}</h3>${e.s.kurz}</div>`;
+  // Rechner (bei Scores)
+  if(e.calc) html += calcHtml(e);
+  let num = 0;
+  t.sections.forEach(([key,label],i)=>{
+    if(key==="kurz" && e.s.kurz) return;
+    let body = e.s[key];
+    if(key==="quellen") body = e.sources.length ? `<ol class="src">${e.sources.map(s=>`<li>${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</li>`).join("")}</ol>` : "";
+    if(key==="links") body = linksHtml(e);
+    if(key==="klassifikation" && !body) body = linksHtml(e,"score");
+    if(!body && e.status!=="geplant") return;
+    num++;
+    html += `<details class="sec"${num<=2&&body?" open":""}><summary><span class="n">${num}</span><span class="st">${esc(label)}</span></summary><div class="body">${body||`<p class="empty">Folgt.</p>`}</div></details>`;
+  });
+  // Links bei Typen ohne eigenen Link-Abschnitt
+  if(!t.sections.some(s=>s[0]==="links") && e.links.length) html += `<div class="group-title">Siehe auch</div>${linksHtml(e)}`;
+  if(e.cards.length||e.quiz.length) html += `<div class="btns" style="margin-top:14px"><a class="btn" style="text-align:center;text-decoration:none" href="#/lernen/karten/${typ}:${id}">Karteikarten zu diesem Kapitel (${e.cards.length})</a></div>`;
+  $app.innerHTML = html;
+  if(e.calc) bindCalc(e);
+}
+function linksHtml(e,only){
+  const ls = e.links.filter(([typ])=>!only||typ===only).map(([typ,id])=>{const x=find(typ,id);return x?`<a class="chip" href="#/${typ}/${id}">${esc(x.title)}</a>`:"";}).join("");
+  return ls?`<div class="chips">${ls}</div>`:"";
+}
+
+/* Rechner */
+function calcHtml(e){
+  return `<div class="list calc" style="padding:4px 14px" id="calc">${e.calc.items.map(it=>{
+    if(it.type==="select") return `<label style="display:block"><span class="lt">${esc(it.label)}</span><select data-id="${it.id}">${it.opts.map(([t,p])=>`<option value="${p}">${esc(t)} (${p})</option>`).join("")}</select></label>`;
+    if(it.type==="number") return `<label style="display:block"><span class="lt">${esc(it.label)}</span><input type="number" inputmode="decimal" data-id="${it.id}"></label>`;
+    return `<label><input type="checkbox" data-id="${it.id}" data-pts="${it.pts}"><span class="lt">${esc(it.label)}</span><span class="pt">+${it.pts}</span></label>`;
+  }).join("")}</div><div class="result" id="res"></div>`;
+}
+function bindCalc(e){
+  const box = document.getElementById("calc"), res = document.getElementById("res");
+  const upd = () => {
+    let sum = 0; const vals = {};
+    box.querySelectorAll("[data-id]").forEach(el=>{
+      if(el.type==="checkbox"){ if(el.checked) sum += +el.dataset.pts; }
+      else if(el.tagName==="SELECT"){ sum += +el.value; }
+      else vals[el.dataset.id] = parseFloat(el.value);
+    });
+    const r = e.calc.compute ? e.calc.compute(vals,sum) : sum;
+    res.innerHTML = `<div class="v">${e.calc.show?e.calc.show(r):r+" Punkte"}</div><div class="i">${esc(e.calc.interpret(r))}</div>`;
+  };
+  box.addEventListener("input",upd); upd();
+}
+
+/* ---------- 4) Lernmodus ---------- */
+// Leitner-System: Box 0–4, Wiederholung nach 0/1/3/7/14 Tagen
+const INTERVAL = [0,1,3,7,14];
+const DAY = 864e5;
+function allCards(filter){
+  return ALL().filter(({typ,e})=>!filter||filter===typ+":"+e.id)
+    .flatMap(({typ,e})=>e.cards.map((c,i)=>({key:`${typ}:${e.id}:${i}`,src:e.title,...c})));
+}
+function allQuiz(){ return ALL().flatMap(({e})=>e.quiz.map(q=>({src:e.title,...q}))); }
+const due = c => { const s = store.cards[c.key]; return !s || s.due <= Date.now(); };
+
+function viewLernen(){
+  setHead("Lernen","Karteikarten und Abfrage");
+  const cards = allCards(), d = cards.filter(due).length;
+  const known = cards.filter(c=>(store.cards[c.key]||{}).box>=3).length;
+  const all = ALL(), avail = all.filter(x=>x.e.status!=="geplant").length;
+  const seen = all.filter(x=>store.seen[x.typ+":"+x.e.id]).length;
+  const pct = (a,b)=> b?Math.round(a/b*100):0;
+  $app.innerHTML = `<div class="h2">Lernen</div><p class="sub">Dein Fortschritt bleibt nur auf diesem Gerät gespeichert.</p>
+  <div class="grid">
+    <a class="tile" href="#/lernen/karten"><span class="ic">▤</span><b>Karteikarten</b><span>${d} fällig von ${cards.length}</span></a>
+    <a class="tile" href="#/lernen/quiz"><span class="ic">?</span><b>Abfrage</b><span>${allQuiz().length} Fragen</span></a>
+  </div>
+  <div class="group-title">Lernfortschritt</div>
+  <div class="list" style="padding:12px 14px">
+    <div class="stat"><span>Karten sicher gewusst</span><b>${known}/${cards.length}</b></div><div class="bar"><i style="width:${pct(known,cards.length)}%"></i></div>
+    <div class="stat" style="margin-top:10px"><span>Abfrage richtig</span><b>${store.quiz.r}/${store.quiz.n}</b></div><div class="bar"><i style="width:${pct(store.quiz.r,store.quiz.n)}%"></i></div>
+    <div class="stat" style="margin-top:10px"><span>Kapitel gelesen</span><b>${seen}/${all.length}</b></div><div class="bar"><i style="width:${pct(seen,all.length)}%"></i></div>
+    <div class="stat" style="margin-top:10px;color:var(--muted)"><span>Kapitel mit Inhalt</span><span>${avail}/${all.length}</span></div>
+  </div>
+  <div class="group-title">Typische Prüfungsfragen</div>
+  <div class="list"><div class="row"><div class="t"><span>Die Prüfungsfragen stehen in jedem Kapitel im Abschnitt „Prüfungsfallen und typische Prüfungsfragen“. Hier werden sie gesammelt, sobald Inhaltsblöcke fertig sind.</span></div></div></div>
+  <div class="btns"><button class="btn sec" id="reset">Lernfortschritt zurücksetzen</button></div>`;
+  document.getElementById("reset").onclick = () => { if(confirm("Lernfortschritt wirklich löschen?")){ store={cards:{},quiz:{r:0,n:0},seen:{}}; save(); viewLernen(); } };
+}
+
+function viewKarten(filter){
+  setHead("Karteikarten",filter?"Kapitel":"Alle fälligen",true);
+  let deck = allCards(filter); const pool = filter?deck:deck.filter(due);
+  if(!pool.length){ $app.innerHTML = `<div class="h2">Alles erledigt</div><p class="sub">Gerade sind keine Karten fällig. ${deck.length?"":"Karten entstehen mit den Inhaltsblöcken."}</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/lernen">Zurück</a>`; return; }
+  pool.sort(()=>Math.random()-.5);
+  let i = 0, shown = false;
+  const draw = () => {
+    if(i>=pool.length){ $app.innerHTML = `<div class="h2">Runde fertig</div><p class="sub">${pool.length} Karten wiederholt.</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/lernen">Zum Überblick</a>`; return; }
+    const c = pool[i];
+    $app.innerHTML = `<p class="sub">Karte ${i+1} von ${pool.length}</p>
+      <div class="flash" id="fc"><div class="q">${esc(c.q)}</div>${shown?`<div class="a">${esc(c.a)}</div>`:`<div class="from">Tippen zum Aufdecken</div>`}<div class="from">${esc(c.src)}</div></div>
+      ${shown?`<div class="btns"><button class="btn bad" data-k="0">Nicht gewusst</button><button class="btn sec" data-k="1">Unsicher</button><button class="btn ok" data-k="2">Gewusst</button></div>`:""}`;
+    document.getElementById("fc").onclick = () => { if(!shown){ shown=true; draw(); } };
+    $app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{
+      const s = store.cards[c.key]||{box:0}, k=+b.dataset.k;
+      s.box = k===0?0:k===1?Math.max(0,s.box):Math.min(4,s.box+1);
+      s.due = Date.now() + INTERVAL[s.box]*DAY; store.cards[c.key]=s; save();
+      i++; shown=false; draw();
+    });
+  };
+  draw();
+}
+
+function viewQuiz(){
+  setHead("Abfrage","Multiple Choice",true);
+  const qs = allQuiz().sort(()=>Math.random()-.5).slice(0,10);
+  if(!qs.length){ $app.innerHTML = `<p class="sub">Noch keine Fragen vorhanden.</p>`; return; }
+  let i=0, right=0;
+  const draw = () => {
+    if(i>=qs.length){ $app.innerHTML = `<div class="h2">${right} von ${qs.length} richtig</div><p class="sub">Ergebnis wurde zum Lernfortschritt addiert.</p><div class="btns"><a class="btn" style="text-align:center;text-decoration:none" href="#/lernen/quiz" onclick="setTimeout(route,0)">Neue Runde</a><a class="btn sec" style="text-align:center;text-decoration:none" href="#/lernen">Überblick</a></div>`; return; }
+    const q = qs[i];
+    $app.innerHTML = `<p class="sub">Frage ${i+1} von ${qs.length} · ${esc(q.src)}</p><div class="h2" style="font-size:18px;margin-bottom:12px">${esc(q.q)}</div>
+      ${q.o.map((o,j)=>`<button class="opt" data-j="${j}">${esc(o)}</button>`).join("")}<div id="ex"></div>`;
+    $app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      if($app.querySelector(".opt.right")) return;
+      const j=+b.dataset.j, ok = j===q.c;
+      $app.querySelectorAll(".opt")[q.c].classList.add("right"); if(!ok) b.classList.add("wrong");
+      if(ok) right++; store.quiz.n++; if(ok) store.quiz.r++; save();
+      document.getElementById("ex").innerHTML = `<div class="box myth"><b class="lbl">${ok?"Richtig":"Nicht ganz"}</b>${esc(q.e)}</div><button class="btn" id="nx" style="width:100%">Weiter</button>`;
+      document.getElementById("nx").onclick=()=>{i++;draw();};
+    });
+  };
+  draw();
+}
+
+/* ---------- 5) Suche ---------- */
+const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss");
+const strip = h => String(h||"").replace(/<[^>]+>/g," ");
+function viewSuche(q){
+  setHead("Suche",q?`„${q}“`:"",true);
+  const n = norm(q).trim();
+  if(!n){ $app.innerHTML = `<p class="sub">Suchbegriff oben eingeben.</p>`; return; }
+  const words = n.split(/\s+/);
+  const hits = ALL().map(({typ,e})=>{
+    const head = norm(e.title+" "+e.syn.join(" "));
+    const body = norm(Object.values(e.s).map(strip).join(" "));
+    let score = 0;
+    for(const w of words){ if(head.includes(w)) score+=10; else if(body.includes(w)) score+=1; else return null; }
+    return {typ,e,score};
+  }).filter(Boolean).sort((a,b)=>b.score-a.score);
+  $app.innerHTML = hits.length
+    ? `<p class="sub">${hits.length} Treffer</p><div class="list">${hits.map(h=>row(`#/${h.typ}/${h.e.id}`,h.e.title,TYPES[h.typ].label,h.e.status)).join("")}</div>`
+    : `<p class="sub">Keine Treffer für „${esc(q)}“.</p>`;
+}
+
+/* ---------- Info ---------- */
+function viewInfo(){
+  setHead("Über die App","Version "+VERSION,true);
+  $app.innerHTML = `<div class="h2">VCH Kompass</div><p class="sub">Lernen und Nachschlagen in der Viszeralchirurgie – vom Common Trunk bis zur Facharztprüfung.</p>
+  <div class="list" style="padding:12px 14px">
+    <p><b>So sind die Kapitel aufgebaut:</b> Oben steht immer die Kurzfassung für den Alltag, darunter die Tiefe für die Prüfung.</p>
+    <p><b>Quellen:</b> Inhalte stützen sich auf deutsche Leitlinien (AWMF, DGAV, Leitlinienprogramm Onkologie), bei Medikamenten auf die Fachinformation. Studien sind als „Studie:“ gekennzeichnet. Unsichere Aussagen sind gelb markiert.</p>
+    <p><b>Empfehlungsgrade:</b></p>
+    ${H.rec("A","Starke Empfehlung")}${H.rec("B","Empfehlung")}${H.rec("0","Offene Empfehlung")}${H.rec("EK","Konsens der Leitliniengruppe ohne ausreichende Studienlage")}
+    <p style="margin-top:12px"><a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/leitlinien">Alle verwendeten Leitlinien</a></p><p style="margin-top:12px"><b>Wichtiger Hinweis:</b> Diese App dient dem Lernen. Sie ersetzt keine ärztliche Entscheidung im Einzelfall und nicht den Blick in die aktuelle Leitlinie oder Fachinformation.</p>
+  </div>`;
+}
+const footer = () => `<footer class="note">VCH Kompass · ${VERSION} · <a href="#/leitlinien">Leitlinien</a> · <a href="#/info">Hinweise</a></footer>`;
+function viewLeitlinien(){
+  setHead("Leitlinien","Verwendete Quellen",true);
+  const L = (typeof LL!=="undefined")?LL:{};
+  const uses = k => ALL().filter(({e})=>e.sources.some(s=>s.u===L[k].u)).map(({typ,e})=>`<a class="chip" href="#/${typ}/${e.id}">${esc(e.title)}</a>`).join("");
+  const groups = [...new Set(Object.values(L).map(x=>x.gebiet))];
+  $app.innerHTML = `<div class="h2">Leitlinien</div><p class="sub">Alle Leitlinien, auf die sich die Kapitel stützen. Tippen öffnet die Leitlinie bei der AWMF oder beim Verlag.</p>`+
+    groups.map(g=>`<div class="group-title">${esc(g)}</div>`+Object.keys(L).filter(k=>L[k].gebiet===g).map(k=>
+      `<div class="list" style="padding:12px 14px"><a href="${esc(L[k].u)}" target="_blank" rel="noopener"><b>${esc(L[k].kurz)}</b></a><div style="font-size:14px;margin:4px 0 8px">${esc(L[k].t)}</div>${L[k].hinweis?H.unsicher(esc(L[k].hinweis)):""}<div class="chips">${uses(k)}</div></div>`).join("")).join("");
+}
+function notFound(){ setHead("Nicht gefunden","",true); $app.innerHTML = `<p class="sub">Diese Seite gibt es nicht.</p>`; }
+
+/* ---------- 6) Router ---------- */
+function route(){
+  const h = decodeURIComponent(location.hash.replace(/^#\/?/,"")) || "organe";
+  const [a,b,c] = h.split("/");
+  const tab = {organe:"organe",organ:"organe",k:"organe",ops:"ops",op:"ops",notfaelle:"notfaelle",notfall:"notfaelle",
+               periop:"periop",scores:"scores",score:"scores",lernen:"lernen"}[a];
+  document.querySelectorAll("nav a").forEach(n=>n.classList.toggle("on",n.dataset.tab===tab));
+  if(a==="organe") viewOrgane();
+  else if(a==="organ") viewOrgan(b);
+  else if(a==="ops") viewList("op","Operationen","Steckbriefe der wichtigsten Eingriffe","group");
+  else if(a==="notfaelle") viewList("notfall","Notfälle","Vom Leitsymptom zur Entscheidung");
+  else if(a==="periop") viewList("periop","Perioperativ","Vor, während und nach der Operation");
+  else if(a==="scores") viewList("score","Klassifikationen und Scores","Erklärt, wo sinnvoll als Rechner","group");
+  else if(a==="lernen" && b==="karten") viewKarten(c);
+  else if(a==="lernen" && b==="quiz") viewQuiz();
+  else if(a==="lernen") viewLernen();
+  else if(a==="suche") viewSuche(b||"");
+  else if(a==="info") viewInfo();
+  else if(a==="leitlinien") viewLeitlinien();
+  else if(TYPES[a]) viewEntry(a,b);
+  else notFound();
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+document.getElementById("back").onclick = () => history.length>1 ? history.back() : (location.hash="#/organe");
+document.getElementById("ibtn").onclick = () => location.hash = "#/info";
+document.getElementById("sbtn").onclick = () => { const sb=document.getElementById("searchbar"); sb.classList.toggle("show"); if(sb.classList.contains("show")) document.getElementById("q").focus(); };
+let st; document.getElementById("q").addEventListener("input",ev=>{ clearTimeout(st); st=setTimeout(()=>{ const h="#/suche/"+encodeURIComponent(ev.target.value);
+  if(location.hash.startsWith("#/suche")){ history.replaceState(null,"",h); route(); } else location.hash = h; },200); });
+route();
+</script>
+</body>
+</html>

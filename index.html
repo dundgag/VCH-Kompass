@@ -162,7 +162,7 @@ footer.note{font-size:12px;color:var(--muted);text-align:center;margin-top:24px}
             4) Lernmodus   5) Suche   6) Router
    Inhalte werden blockweise ergänzt. status: "geplant" | "entwurf" | "fertig"
    ===================================================================== */
-const VERSION = "0.1 – Gerüst";
+const VERSION = "0.2 – Block 1";
 
 /* ---------- 1) Hilfsfunktionen zum Schreiben von Inhalten ---------- */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -376,6 +376,654 @@ const SCORES = [
   plan("goligher","Goligher-Einteilung der Hämorrhoiden",{group:"Proktologie"})
 ];
 
+// Inhalte eintragen: ergänzt einen angelegten Eintrag
+function fill(typ,id,data){
+  const list={k:KRANKHEITEN,notfall:NOTFAELLE,op:OPS,periop:PERIOP,score:SCORES}[typ];
+  const e=list.find(x=>x.id===id); if(!e) throw new Error("Unbekannt: "+typ+"/"+id);
+  Object.assign(e,{status:"fertig"},data);
+}
+/* ---- 00_leitlinien.js ---- */
+// Zentrale Liste der verwendeten Leitlinien. Kapitel verweisen per LL.xxx darauf.
+const LL = {
+  appendizitis: {t:"S1-Leitlinie Empfehlungen zur Therapie der akuten Appendizitis bei Erwachsenen (DGAV), AWMF 088-011, Stand 12/2021",
+    u:"https://register.awmf.org/de/leitlinien/detail/088-011", kurz:"S1 Appendizitis 2021", gebiet:"Kolon"},
+  lamn: {t:"S2k-Leitlinie Diagnostik, Therapie und Nachsorge von low-grade muzinösen Neoplasien der Appendix (LAMN), AWMF 088-012, 2024",
+    u:"https://register.awmf.org/de/leitlinien/detail/088-012", kurz:"S2k LAMN 2024", gebiet:"Kolon"},
+  divertikel: {t:"S3-Leitlinie Divertikelkrankheit/Divertikulitis (DGVS, DGAV), AWMF 021-020, Version 2.0, 11/2021",
+    u:"https://register.awmf.org/de/leitlinien/detail/021-020", kurz:"S3 Divertikelkrankheit 2021", gebiet:"Kolon"},
+  galle: {t:"S3-Leitlinie Prävention, Diagnostik und Behandlung von Gallensteinen (DGVS, DGAV), AWMF 021-008, Stand 2018",
+    u:"https://register.awmf.org/de/leitlinien/detail/021-008", kurz:"S3 Gallensteine 2018", gebiet:"Galle",
+    hinweis:"Laut AWMF länger als 5 Jahre nicht aktualisiert, die Überarbeitung läuft. Empfehlungen gelten bis zur Neufassung als Orientierung."},
+  herniasurge: {t:"HerniaSurge Group: International guidelines for groin hernia management. Hernia 2018;22:1–165",
+    u:"https://doi.org/10.1007/s10029-017-1668-x", kurz:"HerniaSurge 2018 (international)", gebiet:"Hernie"},
+  herniasurgeDE: {t:"Weyhe D et al.: HerniaSurge – Kommentar der CAH/DGAV und der Deutschen Herniengesellschaft. Chirurg 2018;89:631–638",
+    u:"https://doi.org/10.1007/s00104-018-0673-7", kurz:"DGAV/DHG-Kommentar zu HerniaSurge", gebiet:"Hernie"}
+};
+// Quelle aus der Liste holen
+const src = k => ({t:LL[k].t, u:LL[k].u});
+
+/* ---- 10_appendizitis.js ---- */
+// Inhaltsblock 1: Appendizitis, Appendektomie, Alvarado
+fill("k","appendizitis",{
+  s:{
+    kurz:`<ul>
+      <li><b>Typisch:</b> Schmerz erst um den Nabel, dann im rechten Unterbauch, dazu Appetitlosigkeit, Übelkeit und leichtes Fieber.</li>
+      <li><b>Abklären:</b> Untersuchung, Temperatur, Blutbild und CRP, Urinstix, bei Frauen im gebärfähigen Alter ein Schwangerschaftstest. Erste Bildgebung ist die <b>Sonografie</b>.</li>
+      <li><b>Einteilen</b> in unkompliziert oder kompliziert (Gangrän, Perforation, Phlegmone, Abszess), denn davon hängt die Therapie ab.</li>
+      <li><b>Standard ist die laparoskopische Appendektomie.</b> Bei unkomplizierter Appendizitis kann die OP 12–24 Stunden nach Beginn der Antibiose erfolgen; bei Patienten ab 65 Jahren oder mit Begleiterkrankungen innerhalb von 12 Stunden.</li>
+      <li><b>Freie Perforation:</b> sofort operieren.</li>
+      <li>Antibiotika allein sind bei unkomplizierter Appendizitis möglich, die Operation ist aber wirksamer. Bei Appendikolith wird operiert.</li>
+    </ul>`,
+    definition:`<p>Die Appendizitis ist eine akute Entzündung der Appendix vermiformis. Sie ist einer der häufigsten Gründe für eine Notfalloperation am Bauch. Am häufigsten erkranken Jugendliche und junge Erwachsene, sie kommt aber in jedem Alter vor.</p>
+      <p>Das Durchschnittsalter der operierten Patienten steigt seit Jahren. Damit wird auch ein Tumor als Ursache wichtiger, vor allem bei älteren Patienten.</p>`,
+    anatomie:`<ul>
+      <li>Die Appendix entspringt dort, wo die drei Tänien am Zäkum zusammenlaufen. Deshalb findet man sie auch bei ungewöhnlicher Lage, indem man den Tänien folgt.</li>
+      <li>Die Spitze kann in sehr verschiedene Richtungen zeigen, zum Beispiel retrozäkal, ins kleine Becken oder hinter das terminale Ileum. Das erklärt die vielen untypischen Beschwerdebilder.</li>
+      <li>Die Blutversorgung kommt über die <b>A. appendicularis</b> aus der A. ileocolica. Sie verläuft im Mesoappendix und muss bei der Operation sicher versorgt werden.</li>
+    </ul>`,
+    entstehung:`<p>Der genaue Weg ist nicht vollständig geklärt. Am ehesten läuft folgende Kette ab:</p>
+      <ol>
+        <li><b>Verschluss des Lumens</b>, zum Beispiel durch einen Kotstein (Appendikolith), geschwollenes Lymphgewebe oder seltener einen Tumor.</li>
+        <li>Schleim und Bakterien stauen sich, der <b>Druck im Lumen steigt</b>.</li>
+        <li>Der Druck behindert zuerst den venösen Abfluss, dann die arterielle Durchblutung. Die <b>Wand wird minderdurchblutet</b>.</li>
+        <li>Bakterien dringen in die geschädigte Wand ein: Aus der Entzündung der Schleimhaut wird eine <b>phlegmonöse</b>, dann eine <b>gangränöse</b> Appendizitis.</li>
+        <li>Die abgestorbene Wand reißt: <b>Perforation</b>. Je nach Abwehr entsteht ein umschriebener Abszess oder eine Peritonitis.</li>
+      </ol>
+      <p><b>Warum wandert der Schmerz?</b> Anfangs ist nur das viszerale Peritoneum gereizt. Dessen Fasern melden Schmerz unscharf in die Mitte des Bauchs, also um den Nabel. Erst wenn die Entzündung das parietale Peritoneum erreicht, wird der Schmerz somatisch und genau im rechten Unterbauch spürbar.</p>`+
+      H.unsicher("Nicht jede Appendizitis schreitet bis zur Perforation fort. Ein Teil heilt offenbar von selbst ab. Das ist ein Grund, warum eine alleinige Antibiotikatherapie überhaupt funktionieren kann."),
+    klinik:`<ul>
+      <li>Schmerzwanderung vom Nabel in den rechten Unterbauch, Appetitlosigkeit, Übelkeit, Erbrechen, leichtes Fieber.</li>
+      <li><b>Untersuchungszeichen:</b> Druckschmerz am McBurney- und Lanz-Punkt, Loslassschmerz (Blumberg-Zeichen, kontralateral), Rovsing-Zeichen (Schmerz rechts beim Ausstreichen des Kolons von links), Psoas-Zeichen (Schmerz beim Anheben des rechten Beins gegen Widerstand), Erschütterungsschmerz.</li>
+      <li><b>Untypische Verläufe:</b>
+        <ul>
+          <li>Retrozäkale Lage: eher Flanken- oder Rückenschmerz, wenig Abwehrspannung.</li>
+          <li>Lage im Becken: Schmerz bei der rektalen Untersuchung, Durchfall oder Beschwerden beim Wasserlassen.</li>
+          <li>Ältere Menschen: wenig Beschwerden, wenig Fieber, häufiger schon perforiert, wenn sie kommen.</li>
+          <li>Schwangerschaft: Der Schmerz liegt mit wachsendem Uterus höher.</li>
+        </ul></li>
+    </ul>`,
+    diagnostik:`<p>Die Diagnostik folgt einer festen Reihenfolge. Ziel ist, vor der Behandlung zwischen unkompliziert und kompliziert zu unterscheiden.</p>
+      <ol>
+        <li><b>Anamnese und Untersuchung</b>, Temperatur.</li>
+        <li><b>Labor:</b> Leukozyten und CRP. Ein einzelner normaler Wert schließt eine Appendizitis nicht aus.</li>
+        <li><b>Urinstix</b>, um Harnwegsinfekt und Harnstein abzugrenzen. Leukozyten im Urin kommen aber auch vor, wenn die entzündete Appendix dem Harnleiter oder der Blase anliegt.</li>
+        <li><b>Schwangerschaftstest</b> bei Frauen im gebärfähigen Alter.</li>
+        <li><b>Score</b> (z. B. Alvarado oder AIR) kann helfen, die Wahrscheinlichkeit einzuschätzen.</li>
+        <li><b>Sonografie</b> als erste Bildgebung. Hinweise sind eine verdickte, nicht komprimierbare Appendix, entzündlich verdichtetes Fett ringsum, freie Flüssigkeit oder ein Appendikolith.</li>
+        <li><b>CT</b>, wenn die Sonografie keine Klarheit bringt, besonders bei älteren Patienten. Bei jungen Patienten und Schwangeren sind Sonografie und MRT der CT vorzuziehen.</li>
+      </ol>`+
+      H.unsicher("Als Grenzwert für den Durchmesser der Appendix in der Sonografie werden meist etwa 6 mm genannt. Die Leitlinie legt keinen Wert fest; entscheidend ist das Gesamtbild."),
+    klassifikation:`<p>Die Leitlinie verwendet die Einteilung der EAES:</p>`+
+      H.tbl(["Form","Merkmale","Folge für die Therapie"],[
+        ["Unkompliziert","Entzündete Appendix ohne Gangrän, Phlegmone, eitrige freie Flüssigkeit oder Abszess","OP (Standard) oder im Einzelfall Antibiotika allein"],
+        ["Kompliziert","Gangrän mit oder ohne Perforation, periappendizitische Phlegmone, freie Flüssigkeit oder Abszess","OP; bei Abszess auch Antibiotika mit Drainage"]
+      ],true)+
+      `<p>Der Pathologe beschreibt außerdem Stadien von der katarrhalischen über die phlegmonöse und gangränöse bis zur perforierten Appendizitis.</p>`,
+    therapie:`<p><b>Antibiotika</b> beginnen, sobald die Diagnose gestellt ist. Die Wahl richtet sich nach dem Hausstandard und der Resistenzlage; Dosierung nach Fachinformation.</p>
+      <p><b>Konservativ (nur unkomplizierte Appendizitis):</b> Eine alleinige Antibiotikatherapie ist möglich, die Operation ist aber wirksamer. Bei einem Appendikolith wird primär operiert. Schlägt die Antibiotikatherapie fehl, folgt zügig die Appendektomie. Der Patient muss wissen, dass die Entzündung wiederkommen kann.</p>`+
+      H.studie("In der finnischen APPAC-Studie brauchte nach 5 Jahren etwa ein Drittel bis zwei Fünftel der antibiotisch behandelten Patienten doch eine Appendektomie (Salminen P et al., JAMA 2018).")+
+      `<p><b>Interventionell:</b> Ein periappendizitischer Abszess kann mit Antibiotika und einer sonografisch oder CT-gesteuert gelegten Drainage behandelt werden.</p>
+      <p><b>Operativ:</b></p>
+      <ul>
+        <li><b>Laparoskopische Appendektomie</b> ist bei Erwachsenen der Standard.</li>
+        <li><b>Zeitpunkt:</b> Bei unkomplizierter Appendizitis kann nach Beginn der Antibiose 12–24 Stunden gewartet werden, ohne dass mehr Komplikationen auftreten. Patienten ab 65 Jahren oder mit Begleiterkrankungen werden innerhalb von 12 Stunden operiert. Eine <b>freie Perforation</b> wird sofort operiert.</li>
+        <li><b>Phlegmone:</b> Stabile Patienten ohne Risikofaktoren können antibiotisch behandelt werden. Patienten mit Risikofaktoren werden zügig operiert, möglichst laparoskopisch.</li>
+        <li>Eine <b>Intervallappendektomie</b> nach konservativ behandeltem Abszess ist kein Routinevorgehen. Man erwägt sie bei anhaltenden Beschwerden.</li>
+        <li><b>Schwangerschaft:</b> Wegen des Risikos einer Fehlgeburt wird dringlich operiert, die Laparoskopie ist dabei möglich.</li>
+      </ul>`,
+    komplikationen:`<ul>
+      <li><b>Ohne Behandlung:</b> Perforation, Abszess (perityphlitisch oder im Douglas-Raum), diffuse Peritonitis, Sepsis.</li>
+      <li><b>Nach der Operation:</b> Wundinfektion, intraabdomineller Abszess, Insuffizienz des Appendixstumpfs, Blutung, Darmatonie, später Verwachsungen und Narbenhernie.</li>
+      <li><b>Zufallsbefund in der Histologie:</b> Neoplasien wie neuroendokrine Tumoren, muzinöse Neoplasien (LAMN) oder ein Adenokarzinom.</li>
+    </ul>`,
+    nachsorge:`<ul>
+      <li>Kostaufbau und Mobilisation in der Regel ab dem OP-Tag.</li>
+      <li>Bei unkomplizierter Appendizitis reicht meist eine einmalige perioperative Antibiotikagabe. Bei Peritonitis, Abszess oder eindeutiger Perforation wird sie nach der Operation fortgesetzt.</li>
+      <li><b>Den Histologiebefund immer lesen und besprechen.</b> Eine muzinöse Neoplasie (LAMN) oder ein Tumor braucht eine eigene Weiterbehandlung, für LAMN nach der S2k-Leitlinie.</li>
+    </ul>`,
+    stimmt:
+      H.stimmt("Kein Schmerzmittel, bevor der Chirurg untersucht hat","stimmt nicht","Eine angemessene Schmerztherapie verschleiert die Diagnose nicht und macht die Untersuchung nicht unzuverlässiger. Wer starke Schmerzen hat, wird behandelt."+H.studie("Cochrane-Review: Manterola C et al. 2011, Analgesie beim akuten Abdomen ohne Nachteil für die Diagnose."))+
+      H.stimmt("Appendizitis wird sofort operiert, auch nachts","nur teilweise","Bei unkomplizierter Appendizitis ist es nach Beginn der Antibiose vertretbar, 12–24 Stunden zu warten. Sofort operiert wird bei freier Perforation. Ältere Patienten und Patienten mit Begleiterkrankungen sollen innerhalb von 12 Stunden operiert werden.")+
+      H.stimmt("Sieht die Appendix in der Laparoskopie normal aus, bleibt sie drin","stimmt nicht","Findet sich keine andere Ursache für die Beschwerden, soll die Appendix entfernt werden. Erklärt ein anderer Befund die Beschwerden, wird dieser behandelt.")+
+      H.stimmt("Leukozyten im Urin sprechen gegen eine Appendizitis","stimmt nicht","Liegt die entzündete Appendix am Harnleiter oder an der Blase, finden sich oft Leukozyten im Urin.")+
+      H.stimmt("Antibiotika statt OP sind für alle eine gute Wahl","stimmt nicht","Das gilt nur für die unkomplizierte Appendizitis ohne Appendikolith. Ein Teil der Patienten braucht später doch eine Operation, und eine Neoplasie bleibt unentdeckt, wenn nicht operiert wird."),
+    pruefung:`<p><b>Typische Fallen:</b></p>
+      <ul>
+        <li>Schwangerschaftstest vergessen, Extrauteringravidität übersehen.</li>
+        <li>Ältere Patienten mit milden Beschwerden unterschätzen.</li>
+        <li>Histologie nicht nachverfolgen.</li>
+      </ul>
+      <p><b>Typische Fragen:</b></p>
+      <ul>
+        <li>Erklären Sie, warum der Schmerz vom Nabel in den rechten Unterbauch wandert.</li>
+        <li>Welche Differenzialdiagnosen bedenken Sie bei einer jungen Frau mit Schmerzen im rechten Unterbauch? (Extrauteringravidität, Adnexitis, stielgedrehte oder rupturierte Ovarialzyste, Harnwegsinfekt oder Harnstein, Lymphadenitis mesenterialis, Morbus Crohn.)</li>
+        <li>Wann ist eine konservative Therapie vertretbar, und wann nicht?</li>
+        <li>Was tun Sie, wenn die Appendix in der Laparoskopie unauffällig ist?</li>
+      </ul>`,
+    leitlinie:`<p>Die S1-Leitlinie wurde von einer Expertengruppe der DGAV ohne formale Empfehlungsgrade erstellt. Ihre Empfehlungen sind deshalb hier als Expertenkonsens markiert.</p>`+
+      H.rec("EK","Appendizitis vor der Behandlung als unkompliziert oder kompliziert einordnen (Einteilung der EAES).","Empfehlung 1")+
+      H.rec("EK","Bildgebung vor der Behandlung, als erste Methode die Sonografie. Bei Jungen und Schwangeren Sonografie und MRT statt CT.","Empfehlungen 4–6")+
+      H.rec("EK","Laparoskopische Appendektomie ist der Standard bei Erwachsenen.","Empfehlung 7")+
+      H.rec("EK","Freie Perforation sofort operieren. Unkompliziert: Aufschub um 12–24 Stunden nach Beginn der Antibiose möglich; ab 65 Jahren oder bei Begleiterkrankungen innerhalb von 12 Stunden.","Empfehlungen 8 und 9")+
+      H.rec("EK","Bei Appendikolith primär operieren; nach erfolgloser Antibiotikatherapie zügig operieren.","Empfehlungen 13 und 14")+
+      H.recBundle("Weitere Empfehlungen (gebündelt)",[
+        "Labor, Temperatur, Urinstix, Schwangerschaftstest bei Frauen im gebärfähigen Alter.",
+        "Scores wie Alvarado oder AIR können verwendet werden.",
+        "Diagnostische Laparoskopie in begründeten Fällen.",
+        "Unauffällige Appendix ohne andere Ursache: entfernen.",
+        "Unkomplizierte Appendizitis: Antibiotika allein möglich, OP aber wirksamer.",
+        "Phlegmone ohne Risikofaktoren: Antibiotika allein möglich; mit Risikofaktoren zügige OP.",
+        "Abszess: Antibiotika mit Drainage möglich. Intervallappendektomie nicht routinemäßig.",
+        "Antibiose sofort nach Diagnose. Unkompliziert: einmalig perioperativ. Kompliziert: postoperativ fortsetzen bei Peritonitis, Abszess oder Perforation.",
+        "Schwangerschaft: dringliche Appendektomie, laparoskopisch möglich."
+      ])
+  },
+  sources:[src("appendizitis"), src("lamn"),
+    {t:"Studie: Manterola C et al. Analgesia in patients with acute abdominal pain. Cochrane Database Syst Rev 2011;(1):CD005660",u:"https://pubmed.ncbi.nlm.nih.gov/21249672/"},
+    {t:"Studie: Salminen P et al. Five-Year Follow-up of Antibiotic Therapy for Uncomplicated Acute Appendicitis in the APPAC Randomized Clinical Trial. JAMA 2018;320:1259–1265",u:"https://pubmed.ncbi.nlm.nih.gov/30264120/"}],
+  links:[["score","alvarado"],["op","appendektomie"],["notfall","akutes-abdomen"],["score","clavien"]],
+  cards:[
+    {q:"Appendizitis: Welche erste Bildgebung empfiehlt die Leitlinie?",a:"Die Sonografie. Bei Jungen und Schwangeren Sonografie und MRT statt CT; CT bei unklarem Befund."},
+    {q:"Wann wird eine Appendizitis sofort operiert?",a:"Bei freier Perforation."},
+    {q:"Wie lange darf eine unkomplizierte Appendizitis nach Beginn der Antibiose bis zur OP warten?",a:"12–24 Stunden, außer bei Patienten ab 65 Jahren oder mit Begleiterkrankungen: innerhalb von 12 Stunden."},
+    {q:"Wann ist eine alleinige Antibiotikatherapie bei Appendizitis nicht sinnvoll?",a:"Bei Appendikolith und bei komplizierter Appendizitis mit Risikofaktoren."},
+    {q:"Warum wandert der Appendizitis-Schmerz?",a:"Erst viszeraler Schmerz (unscharf, periumbilikal), dann Reizung des parietalen Peritoneums (somatisch, lokal im rechten Unterbauch)."},
+    {q:"Unauffällige Appendix in der Laparoskopie, keine andere Ursache – was tun?",a:"Appendix entfernen."}
+  ],
+  quiz:[
+    {q:"Eine 24-Jährige hat Schmerzen im rechten Unterbauch. Was gehört vor jeder Bildgebung dazu?",o:["CT mit Kontrastmittel","Schwangerschaftstest","Koloskopie","Laparoskopie"],c:1,e:"Bei Frauen im gebärfähigen Alter gehört ein Schwangerschaftstest zur Basisdiagnostik."},
+    {q:"Unkomplizierte Appendizitis mit Appendikolith. Was empfiehlt die Leitlinie?",o:["Antibiotika allein","Primäre Appendektomie","Abwarten ohne Therapie","Intervallappendektomie nach 6 Wochen"],c:1,e:"Mit Appendikolith versagt die konservative Therapie häufiger; deshalb wird primär operiert."},
+    {q:"Wie lange wird nach Appendektomie bei unkomplizierter Appendizitis in der Regel antibiotisch behandelt?",o:["Einmalig perioperativ","3 Tage","7 Tage","14 Tage"],c:0,e:"Eine einmalige perioperative Gabe reicht meist; fortgesetzt wird nur in begründeten Fällen."}
+  ]
+});
+
+fill("op","appendektomie",{
+  s:{
+    indikation:`<ul>
+      <li><b>Indikation:</b> akute Appendizitis, unkompliziert oder kompliziert; Versagen der Antibiotikatherapie; unauffällige Appendix in der diagnostischen Laparoskopie ohne andere Ursache.</li>
+      <li><b>Standard:</b> laparoskopisch. Offen (Wechselschnitt) zum Beispiel, wenn keine Laparoskopie möglich ist.</li>
+      <li><b>Kontraindikationen:</b> keine absoluten bei der Notfallindikation. Bei stabiler Phlegmone ohne Risikofaktoren oder bei Abszess kann zunächst konservativ behandelt werden.</li>
+    </ul>`,
+    aufklaerung:`<ul>
+      <li><b>Typisch:</b> Wundinfektion, Blutung, Abszess im Bauch, Darmatonie, Schmerzen an den Trokarstellen.</li>
+      <li><b>Selten und schwer:</b> Insuffizienz des Appendixstumpfs mit Peritonitis und erneuter Operation, Verletzung von Darm, Harnleiter oder Gefäßen, Wechsel auf den offenen Zugang, Erweiterung bis zur Ileozäkalresektion, Narbenhernie.</li>
+      <li>Histologischer Zufallsbefund (z. B. Tumor), der eine weitere Operation nötig machen kann.</li>
+      <li>Alternative: Antibiotikatherapie mit dem Risiko, dass die Entzündung wiederkommt.</li>
+    </ul>`,
+    lagerung:`<ul>
+      <li>Rückenlage, linker Arm angelagert. Operateur und Kamera stehen links, der Monitor rechts.</li>
+      <li>Kopftieflage und Kippung nach links, damit der Dünndarm aus dem rechten Unterbauch fällt.</li>
+      <li><b>Trokare</b> (häufige Variante): Optik am Nabel, je ein Arbeitstrokar suprapubisch und im linken Unterbauch. Die genaue Anordnung ist hausabhängig.</li>
+      <li>Blase vor der Operation entleeren lassen, sonst ist sie beim suprapubischen Trokar in Gefahr.</li>
+    </ul>`,
+    schritte:`<ol>
+      <li>Pneumoperitoneum, Optik einführen, <b>gesamten Bauch inspizieren</b>: Eiter, Adnexe, terminales Ileum (Meckel-Divertikel), Sigma.</li>
+      <li>Appendix aufsuchen, dazu den Tänien des Zäkums folgen. Verklebungen stumpf lösen.</li>
+      <li><b>Mesoappendix</b> mit der A. appendicularis absetzen, zum Beispiel mit bipolarer Koagulation, Ultraschallschere oder Clips.</li>
+      <li><b>Appendixbasis</b> versorgen: Schlingenligaturen oder ein Klammernahtgerät. Ein Stapler ist sinnvoll, wenn die Basis selbst entzündet ist; dann wird ein Rand Zäkum mitgenommen.</li>
+      <li>Appendix im <b>Bergebeutel</b> entfernen, damit die Trokarwunde nicht infiziert wird.</li>
+      <li>Eiter absaugen, Abszesshöhle säubern. Eine Drainage wird nicht routinemäßig eingelegt.</li>
+      <li>Trokare unter Sicht entfernen, Faszie am Nabel verschließen.</li>
+    </ol>`,
+    kritisch:`<ul>
+      <li><b>Appendixbasis am Zäkum:</b> Ein zu langer Stumpf kann sich erneut entzünden (Stumpfappendizitis); eine schlecht versorgte entzündete Basis führt zur Stumpfinsuffizienz.</li>
+      <li><b>Terminales Ileum und Zäkum:</b> Verletzung beim Lösen von Verklebungen und durch Hitze der Koagulation.</li>
+      <li><b>Rechter Harnleiter und Iliakalgefäße</b> unter dem Peritoneum, vor allem bei Lage im Becken.</li>
+      <li><b>A. appendicularis:</b> Nachblutung, wenn sie nicht sicher verschlossen ist.</li>
+      <li>Bei Frauen: <b>Adnexe</b> mit beurteilen.</li>
+    </ul>`,
+    komplikationen:`<ul>
+      <li><b>Intraabdomineller Abszess:</b> Antibiotika und Drainage, meist CT-gesteuert.</li>
+      <li><b>Stumpfinsuffizienz:</b> Peritonitis, Re-Laparoskopie, Übernähung oder Klammernahtresektion, selten Ileozäkalresektion.</li>
+      <li><b>Nachblutung:</b> je nach Kreislauf beobachten oder revidieren.</li>
+      <li><b>Wundinfektion:</b> Wunde eröffnen und spülen.</li>
+    </ul>`,
+    nachbehandlung:`<ul>
+      <li>Trinken und Essen ab dem OP-Tag, früh mobilisieren.</li>
+      <li>Antibiose bei unkompliziertem Befund einmalig; bei Peritonitis, Abszess oder Perforation fortsetzen.</li>
+      <li>Histologie nachverfolgen und dem Patienten mitteilen.</li>
+    </ul>`,
+    pruefung:`<ul>
+      <li>Wie finden Sie eine schwer auffindbare Appendix? (Den Tänien bis zur Basis folgen.)</li>
+      <li>Wann verwenden Sie einen Stapler statt Schlingen? (Bei entzündeter Basis.)</li>
+      <li>Was bedeutet ein muzinöser Befund in der Histologie für das weitere Vorgehen?</li>
+    </ul>`
+  },
+  sources:[src("appendizitis"), src("lamn")],
+  links:[["k","appendizitis"],["score","clavien"]],
+  cards:[{q:"Appendektomie: Wie findet man die Appendix sicher?",a:"Den Tänien des Zäkums folgen; sie laufen an der Appendixbasis zusammen."},
+         {q:"Appendektomie: Warum Bergebeutel?",a:"Damit infiziertes Gewebe nicht die Trokarwunde verunreinigt."}]
+});
+
+// Alvarado: Leitlinienbezug ergänzen
+(function(){
+  const a = SCORES.find(x=>x.id==="alvarado");
+  a.status = "fertig";
+  a.s.erklaerung = `<p>Acht Kriterien, zusammen höchstens 10 Punkte. Die Grenzwerte stammen aus der Originalarbeit; in späteren Arbeiten werden sie teils anders gesetzt.</p>
+    <p>Die S1-Leitlinie Appendizitis nennt den Alvarado-Score und den AIR-Score als mögliche Hilfen. Ein Score ersetzt nicht Untersuchung und Bildgebung; die Leitlinie empfiehlt Bildgebung vor der Behandlung.</p>`+
+    H.unsicher("Wie die Punktbereiche genau zu deuten sind, wird in der Literatur nicht einheitlich gehandhabt.");
+  a.sources.unshift(src("appendizitis"));
+})();
+
+/* ---- 11_galle.js ---- */
+// Inhaltsblock 1: Cholezystolithiasis und Cholezystitis, Cholezystektomie, Tokyo-Kriterien
+fill("k","cholezystolithiasis",{
+  s:{
+    kurz:`<ul>
+      <li><b>Steine ohne Beschwerden:</b> in der Regel keine Operation. Ausnahmen sind Porzellangallenblase, Steine über 3 cm und Polypen ab 1 cm.</li>
+      <li><b>Gallenkolik</b> (typischer Schmerz im rechten Oberbauch): Indikation zur <b>laparoskopischen Cholezystektomie</b>.</li>
+      <li><b>Akute Cholezystitis:</b> frühe laparoskopische Cholezystektomie, möglichst <b>innerhalb von 24 Stunden</b> nach Aufnahme. Bei sehr hohem OP-Risiko ist eine perkutane Drainage der Gallenblase möglich.</li>
+      <li><b>Antibiotika</b> sofort bei Sepsis, Cholangitis, Abszess oder Perforation.</li>
+      <li>Erste Bildgebung ist die <b>Sonografie</b>. Bei Verdacht auf Gangsteine das Risiko einschätzen; Leberwerte, Bilirubin und Lipase gehören dazu.</li>
+    </ul>`,
+    definition:`<ul>
+      <li><b>Cholezystolithiasis:</b> Steine in der Gallenblase. Etwa 15–20 % der Bevölkerung in Deutschland haben Gallensteine, die meisten ohne Beschwerden.</li>
+      <li><b>Gallenkolik:</b> Schmerz durch eine vorübergehende Verlegung des Gallenblasenausgangs.</li>
+      <li><b>Akute Cholezystitis:</b> Entzündung der Gallenblasenwand, meist weil ein Stein den Ausgang dauerhaft verschließt.</li>
+    </ul>
+    <p>Risikofaktoren sind unter anderem weibliches Geschlecht, höheres Alter, Übergewicht, eine rasche Gewichtsabnahme, Schwangerschaft und eine familiäre Belastung.</p>`,
+    anatomie:`<ul>
+      <li>Die Gallenblase liegt im Gallenblasenbett an der Unterseite der Leber. Ihr Ausgang (Infundibulum, Hartmann-Tasche) geht in den <b>Ductus cysticus</b> über, der in den Ductus hepaticus communis mündet. Ab da heißt der Gang <b>Ductus choledochus</b>.</li>
+      <li>Die <b>A. cystica</b> entspringt meist aus der rechten Leberarterie und läuft im <b>Calot-Dreieck</b>. Dieses wird begrenzt vom Ductus cysticus, dem Ductus hepaticus communis und dem Leberrand.</li>
+      <li>Varianten der Gänge und Gefäße sind häufig, zum Beispiel ein tiefer Zusammenfluss, eine rechte Leberarterie aus der A. mesenterica superior oder kleine Gallengänge direkt aus dem Gallenblasenbett. Das ist der Grund für die Critical View of Safety.</li>
+    </ul>`,
+    entstehung:`<p><b>Wie Cholesterinsteine entstehen:</b></p>
+      <ol>
+        <li>Cholesterin ist in der Galle nur gelöst, solange genug Gallensäuren und Phospholipide da sind.</li>
+        <li>Überwiegt Cholesterin (z. B. bei Übergewicht oder rascher Gewichtsabnahme), wird die Galle <b>übersättigt</b>.</li>
+        <li>Es bilden sich Kristalle. Eine träge entleerende Gallenblase (z. B. in der Schwangerschaft oder beim Fasten) gibt ihnen Zeit zu wachsen.</li>
+        <li>Aus Kristallen und Schleim entsteht Sludge, daraus Steine.</li>
+      </ol>
+      <p>Pigmentsteine aus Bilirubin sind seltener, zum Beispiel bei Hämolyse.</p>
+      <p><b>Von der Kolik zur Cholezystitis:</b></p>
+      <ol>
+        <li>Ein Stein klemmt sich im Ausgang ein. Die Gallenblase zieht sich gegen das Hindernis zusammen: <b>Kolik</b>.</li>
+        <li>Löst er sich nicht, staut sich die Galle. Der Druck steigt, die Wand wird chemisch gereizt und schlechter durchblutet.</li>
+        <li>Es folgt eine <b>Entzündung</b>, später oft eine bakterielle Besiedlung.</li>
+        <li>Unbehandelt drohen Gangrän, Empyem, Perforation mit Abszess oder galliger Peritonitis.</li>
+      </ol>`,
+    klinik:`<ul>
+      <li><b>Gallenkolik:</b> starker Schmerz im rechten Oberbauch oder Epigastrium, oft nach fettem Essen. Er hält meist länger als 15 Minuten an und kann in die rechte Schulter ausstrahlen. Übelkeit und Erbrechen sind häufig.</li>
+      <li><b>Akute Cholezystitis:</b> anhaltender Schmerz, Fieber, Druckschmerz im rechten Oberbauch. <b>Murphy-Zeichen:</b> Der Patient bricht die tiefe Einatmung ab, wenn man unter dem rechten Rippenbogen tastet.</li>
+      <li><b>Hinweise auf Komplikationen:</b> Gelbsucht (Gangstein, Mirizzi-Syndrom), Schüttelfrost und Fieber (Cholangitis), gürtelförmiger Schmerz (biliäre Pankreatitis).</li>
+      <li>Unspezifische Oberbauchbeschwerden wie Blähungen oder Völlegefühl sind keine typischen Gallensteinbeschwerden.</li>
+    </ul>`,
+    diagnostik:`<ol>
+      <li><b>Anamnese und Untersuchung</b> (Murphy-Zeichen, Ikterus, Fieber).</li>
+      <li><b>Labor:</b> Blutbild, CRP, Bilirubin, γ-GT, AP, ALT/AST, Lipase, Gerinnung.</li>
+      <li><b>Sonografie</b> als Methode der Wahl. Cholezystitis-Zeichen sind eine verdickte, geschichtete Wand, Flüssigkeit um die Gallenblase und ein sonografisches Murphy-Zeichen. Den Gallengang immer mit beurteilen.</li>
+      <li><b>Verdacht auf Gangsteine:</b> Wahrscheinlichkeit nach Labor und Sonografie einschätzen.
+        <ul>
+          <li>Hohe Wahrscheinlichkeit: direkt therapeutische ERC.</li>
+          <li>Mittlere Wahrscheinlichkeit: zuerst Endosonografie oder MRCP, dann über die ERC entscheiden.</li>
+          <li>Niedrige Wahrscheinlichkeit: keine diagnostische ERC.</li>
+        </ul></li>
+      <li><b>CT</b> nur bei unklarem Befund oder Verdacht auf Komplikationen.</li>
+    </ol>`,
+    klassifikation:`<p>Die akute Cholezystitis wird nach den <b>Tokyo-Kriterien (TG18)</b> diagnostiziert und in drei Schweregrade eingeteilt. Rechner siehe Scores.</p>`,
+    therapie:`<p><b>Asymptomatische Steine:</b> in der Regel keine Cholezystektomie. Eine Operation wird empfohlen bei Porzellangallenblase, bei Polypen ab 1 cm und erwogen bei Steinen über 3 cm.</p>
+      <p><b>Symptomatische Steine:</b> laparoskopische Cholezystektomie. Eine medikamentöse Auflösung oder Zertrümmerung der Steine spielt wegen hoher Rückfallraten praktisch keine Rolle.</p>
+      <p><b>Akute Cholezystitis:</b></p>
+      <ul>
+        <li>Frühe laparoskopische Cholezystektomie, möglichst innerhalb von 24 Stunden nach Aufnahme.</li>
+        <li>Antibiotika sofort bei Sepsis, Cholangitis, Abszess oder Perforation. Für die unkomplizierte Cholezystitis gibt es keinen sicheren Beleg für Antibiotika.</li>
+        <li>Patienten mit sehr hohem OP-Risiko: <b>perkutane Cholezystostomie</b> (Drainage der Gallenblase) als Brücke oder endgültige Lösung.</li>
+      </ul>
+      <p><b>Gallenblasen- und Gangsteine zugleich:</b> Therapiesplitting, also ERC mit Papillotomie und Steinextraktion vor oder während der Operation. Nach erfolgreicher Gangsanierung folgt die Cholezystektomie innerhalb von 72 Stunden.</p>
+      <p><b>Biliäre Pankreatitis:</b> Bei Cholestase oder Cholangitis so schnell wie möglich ERC mit Papillotomie. Bei leichter Verlaufsform ohne Gangstein Cholezystektomie so früh wie möglich.</p>
+      <p><b>Schwangerschaft:</b> Die laparoskopische Cholezystektomie ist in jedem Trimenon möglich, wenn sie dringlich ist.</p>`,
+    komplikationen:`<ul>
+      <li><b>Der Steine:</b> Cholezystitis, Empyem, Gangrän, Perforation, Choledocholithiasis, Cholangitis, biliäre Pankreatitis, Mirizzi-Syndrom, Gallensteinileus durch eine Fistel zum Darm, auf lange Sicht ein erhöhtes Risiko für ein Gallenblasenkarzinom.</li>
+      <li><b>Der Operation:</b> Gallenleck aus dem Zystikusstumpf oder kleinen Gängen im Leberbett, Gallengangsverletzung, Blutung, Abszess, verlorene Steine im Bauch.</li>
+    </ul>`,
+    nachsorge:`<ul>
+      <li>Meist rasche Entlassung. Eine besondere Diät nach der Operation ist nicht nötig.</li>
+      <li><b>Histologie lesen:</b> Ein zufälliges Gallenblasenkarzinom im Stadium Tis oder T1a ist mit der Cholezystektomie ausreichend behandelt. Ab T1b wird bei kurativer Absicht onkologisch nachreseziert.</li>
+      <li>Steigende Leberwerte, Gelbsucht oder Fieber nach der Operation sprechen für Gallenleck, Gangverletzung oder Reststein und müssen abgeklärt werden.</li>
+    </ul>`,
+    stimmt:
+      H.stimmt("Bei Cholezystitis erst abkühlen lassen und nach 6 Wochen operieren","stimmt nicht","Die Leitlinie empfiehlt die frühe Operation innerhalb von 24 Stunden nach Aufnahme. Ein Aufschub ist nur bei Patienten mit hohem Risiko sinnvoll.")+
+      H.stimmt("Jede Cholezystitis braucht Antibiotika","stimmt nicht","Antibiotika werden sofort bei Sepsis, Cholangitis, Abszess oder Perforation gegeben. Für die unkomplizierte Cholezystitis gibt es keinen sicheren Beleg.")+
+      H.stimmt("Steine gefunden, also Gallenblase raus","stimmt nicht","Stumme Steine werden in der Regel nicht operiert, mit wenigen Ausnahmen wie Porzellangallenblase, Polypen ab 1 cm oder sehr großen Steinen.")+
+      H.stimmt("Blähungen und Völlegefühl kommen von den Gallensteinen","meist nicht","Diese Beschwerden sind unspezifisch. Wird nur deshalb operiert, bleiben sie oft bestehen."),
+    pruefung:`<p><b>Typische Fallen:</b></p>
+      <ul>
+        <li>Gangsteine vor der Operation nicht abgeklärt.</li>
+        <li>Unspezifische Beschwerden als Indikation zur Operation genommen.</li>
+        <li>Abklemmen ohne Critical View of Safety.</li>
+      </ul>
+      <p><b>Typische Fragen:</b></p>
+      <ul>
+        <li>Was ist die Charcot-Trias? (Fieber, Ikterus, Schmerz im rechten Oberbauch: Hinweis auf Cholangitis.) Und die Reynolds-Pentade? (Zusätzlich Schock und Bewusstseinsstörung.)</li>
+        <li>Was ist das Courvoisier-Zeichen? (Prall tastbare, schmerzlose Gallenblase mit Ikterus: Verdacht auf einen Tumor, der den Gallengang verschließt, etwa ein Pankreaskopfkarzinom.)</li>
+        <li>Was ist das Mirizzi-Syndrom? (Ein Stein im Zystikus oder im Gallenblasenhals drückt von außen auf den Ductus hepaticus communis.)</li>
+        <li>Wann operieren Sie stumme Gallensteine?</li>
+      </ul>`,
+    leitlinie:
+      H.unsicher("Die S3-Leitlinie stammt von 2018. Laut AWMF ist sie seit mehr als 5 Jahren nicht aktualisiert und wird überarbeitet. Die Empfehlungen gelten als Orientierung bis zur Neufassung.")+
+      H.rec("A","Die transkutane Sonografie ist die Methode, um Gallenblasensteine nachzuweisen oder auszuschließen.","Empfehlung 5.2")+
+      H.rec("A","Antibiotika sofort bei Sepsis, Cholangitis, Abszess oder Perforation.","Empfehlung 6.5")+
+      H.rec("B","Bei akuter Cholezystitis Cholezystektomie innerhalb von 24 Stunden nach Aufnahme.","Empfehlung 6.17")+
+      H.rec("B","Unkomplizierte symptomatische Steine mit typischem Gallenschmerz: Cholezystektomie.","Empfehlung 6.7")+
+      H.rec("A","Bei Cholangitis ERC mit Papillotomie innerhalb von 24 Stunden nach Aufnahme.","Empfehlung 6.40")+
+      H.recBundle("Weitere Empfehlungen (gebündelt)",[
+        "Porzellangallenblase entfernen; Polypen ab 1 cm: Cholezystektomie; Steine über 3 cm: Cholezystektomie erwägen (B).",
+        "Laparoskopische Cholezystektomie in Vier-Trokar-Technik (B).",
+        "Gangsteine: hohe Wahrscheinlichkeit → therapeutische ERC (B); mittlere → Endosonografie oder MRCP (A); niedrige → keine diagnostische ERC (A).",
+        "Nach endoskopischer Gangsanierung Cholezystektomie innerhalb von 72 Stunden (B).",
+        "Hohes OP-Risiko: perkutane Cholezystostomie möglich (0).",
+        "Zufälliges Karzinom Tis/T1a: Cholezystektomie reicht (A); ab T1b onkologische Nachresektion bei kurativer Absicht (A).",
+        "Schwangerschaft: laparoskopische Cholezystektomie in jedem Trimenon möglich, wenn dringlich (0)."
+      ])
+  },
+  sources:[src("galle"),
+    {t:"Studie: Yokoe M et al. Tokyo Guidelines 2018: diagnostic criteria and severity grading of acute cholecystitis. J Hepatobiliary Pancreat Sci 2018;25:41–54",u:"https://pubmed.ncbi.nlm.nih.gov/29032636/"}],
+  links:[["score","tokyo"],["op","cholezystektomie"],["k","choledocholithiasis"],["k","pankreatitis-akut"],["notfall","akutes-abdomen"]],
+  cards:[
+    {q:"Akute Cholezystitis: Zeitpunkt der Cholezystektomie laut S3-Leitlinie?",a:"Innerhalb von 24 Stunden nach Aufnahme (Empfehlungsgrad B)."},
+    {q:"Wann werden asymptomatische Gallensteine operiert?",a:"Porzellangallenblase, Polypen ab 1 cm; erwägen bei Steinen über 3 cm."},
+    {q:"Charcot-Trias?",a:"Fieber, Ikterus, Schmerz im rechten Oberbauch – Hinweis auf Cholangitis."},
+    {q:"Gangsteine mit mittlerer Wahrscheinlichkeit – nächster Schritt?",a:"Endosonografie oder MRCP, danach Entscheidung über ERC."},
+    {q:"Zufälliges Gallenblasenkarzinom T1b nach Cholezystektomie – Vorgehen?",a:"Onkologische Nachresektion bei kurativer Absicht."}
+  ],
+  quiz:[
+    {q:"78-jährige Patientin mit schwerer Herzinsuffizienz und akuter Cholezystitis. Was ist eine leitliniengerechte Option?",o:["Perkutane Cholezystostomie","Abwarten ohne Therapie","Medikamentöse Steinauflösung","ERC mit Papillotomie"],c:0,e:"Bei hohem OP-Risiko kann die Gallenblase perkutan drainiert werden (Empfehlungsgrad 0)."},
+    {q:"Welcher Befund spricht am stärksten für eine Cholangitis statt einer reinen Cholezystitis?",o:["Murphy-Zeichen","Fieber mit Ikterus","Steine in der Sonografie","Leukozytose"],c:1,e:"Fieber, Ikterus und Oberbauchschmerz (Charcot-Trias) weisen auf eine Cholangitis hin."}
+  ]
+});
+
+fill("op","cholezystektomie",{
+  s:{
+    indikation:`<ul>
+      <li><b>Indikationen:</b> symptomatische Cholezystolithiasis, akute Cholezystitis, nach biliärer Pankreatitis oder Gangsteinen, Porzellangallenblase, Polypen ab 1 cm.</li>
+      <li><b>Standard:</b> laparoskopisch in Vier-Trokar-Technik.</li>
+      <li><b>Vorsicht oder Alternative:</b> sehr hohes Narkoserisiko (dann perkutane Drainage erwägen), Verdacht auf Karzinom (dann onkologische Planung statt einfacher Cholezystektomie), schwere Zirrhose mit portaler Hypertension.</li>
+    </ul>`,
+    aufklaerung:`<ul>
+      <li><b>Typisch:</b> Wundinfektion, Blutung, Schulterschmerz durch das Gas, Übelkeit.</li>
+      <li><b>Selten und schwer:</b> Verletzung des Hauptgallengangs mit Folgeoperationen bis zur biliodigestiven Anastomose, Gallenleck, Verletzung von Darm, Leber oder Gefäßen, Wechsel auf den offenen Zugang.</li>
+      <li>Reststeine im Gallengang, verlorene Steine im Bauch.</li>
+      <li>Histologischer Zufallsbefund (Karzinom) mit möglicher Nachoperation.</li>
+    </ul>`,
+    lagerung:`<ul>
+      <li>Rückenlage, oft in Beinspreizlage (französische Position) mit dem Operateur zwischen den Beinen; alternativ amerikanische Position mit dem Operateur links. Hausabhängig.</li>
+      <li>Anti-Trendelenburg und Kippung nach links: Darm und Kolon fallen aus dem Weg.</li>
+      <li><b>Trokare:</b> Optik am Nabel, Arbeitstrokar im Epigastrium, zwei weitere im rechten Oberbauch zum Halten der Gallenblase.</li>
+    </ul>`,
+    schritte:`<ol>
+      <li>Gallenblasenfundus über die Leber nach kranial halten, Infundibulum nach lateral ziehen. So öffnet sich das Calot-Dreieck.</li>
+      <li>Peritoneum über dem Calot-Dreieck vorn und hinten eröffnen.</li>
+      <li>Das Dreieck frei präparieren, bis die <b>Critical View of Safety</b> erreicht ist.</li>
+      <li>Ductus cysticus und A. cystica clippen und durchtrennen.</li>
+      <li>Gallenblase retrograd aus dem Leberbett lösen, Blutstillung im Bett.</li>
+      <li>Gallenblase im Bergebeutel entfernen.</li>
+    </ol>`,
+    kritisch:`<p><b>Critical View of Safety</b> – erst wenn alle drei Punkte erfüllt sind, wird abgeklemmt:</p>
+      <ol>
+        <li>Das Calot-Dreieck ist von Fett und Bindegewebe befreit.</li>
+        <li>Das untere Drittel der Gallenblase ist vom Leberbett gelöst.</li>
+        <li>Es gehen nur noch <b>zwei Strukturen</b> in die Gallenblase: Ductus cysticus und A. cystica.</li>
+      </ol>
+      <p><b>Wo kann man sich verletzen?</b></p>
+      <ul>
+        <li><b>Ductus choledochus/hepaticus communis:</b> Die klassische Verwechslung ist, den Hauptgang für den Zystikus zu halten. Das passiert vor allem bei starker Entzündung, zu starkem Zug nach kranial (der Gang wird geradegezogen) und bei Varianten.</li>
+        <li><b>Rechte Leberarterie:</b> kann im Calot-Dreieck als Schlinge verlaufen und mit der A. cystica verwechselt werden.</li>
+        <li><b>Leberbett:</b> kleine Gallengänge (Luschka-Gänge) können zum Gallenleck führen.</li>
+        <li><b>Duodenum und Kolon:</b> Hitzeschäden durch Koagulation bei Verwachsungen.</li>
+      </ul>
+      <p><b>Ausweg, wenn die CVS nicht erreichbar ist:</b> eine subtotale Cholezystektomie, ein Wechsel auf den offenen Zugang oder eine intraoperative Cholangiografie. Abbrechen und Hilfe holen ist keine Schwäche.</p>`+
+      H.unsicher("Die Rettungsstrategien bei unklarer Anatomie (subtotale Cholezystektomie, Bail-out) sind in der deutschen S3-Leitlinie von 2018 nicht ausführlich geregelt. Sie stammen vor allem aus internationalen Empfehlungen und der Praxis."),
+    komplikationen:`<ul>
+      <li><b>Gallenleck</b> (Zystikusstumpf, Luschka-Gang): Drainage, ERC mit Stent, damit die Galle den leichteren Weg in den Darm nimmt.</li>
+      <li><b>Gallengangsverletzung:</b> Bei Bemerken während der OP Hilfe holen, möglichst Versorgung durch ein erfahrenes hepatobiliäres Team. Durchtrennungen brauchen meist eine Hepatikojejunostomie.</li>
+      <li><b>Nachblutung</b> aus Leberbett oder A. cystica: Revision je nach Kreislauf.</li>
+      <li><b>Reststein im Gang:</b> ERC.</li>
+    </ul>`,
+    nachbehandlung:`<ul>
+      <li>Kostaufbau ab dem OP-Tag, frühe Mobilisation, meist rasche Entlassung.</li>
+      <li>Kontrolle von Bilirubin und Leberwerten bei Beschwerden.</li>
+      <li>Histologie nachverfolgen.</li>
+    </ul>`,
+    pruefung:`<ul>
+      <li>Nennen Sie die drei Kriterien der Critical View of Safety.</li>
+      <li>Wie wird das Calot-Dreieck begrenzt?</li>
+      <li>Was tun Sie, wenn Sie die Anatomie nicht sicher darstellen können?</li>
+      <li>Wie zeigt sich ein Gallenleck nach der Operation, und wie behandeln Sie es?</li>
+    </ul>`
+  },
+  sources:[src("galle"),
+    {t:"Studie: Strasberg SM, Hertl M, Soper NJ. An analysis of the problem of biliary injury during laparoscopic cholecystectomy. J Am Coll Surg 1995;180:101–125",u:"https://pubmed.ncbi.nlm.nih.gov/8000648/"}],
+  links:[["k","cholezystolithiasis"],["score","tokyo"],["score","clavien"]],
+  cards:[
+    {q:"Critical View of Safety – drei Kriterien?",a:"1. Calot-Dreieck frei von Fett und Bindegewebe. 2. Unteres Drittel der Gallenblase vom Leberbett gelöst. 3. Nur zwei Strukturen ziehen zur Gallenblase."},
+    {q:"Grenzen des Calot-Dreiecks?",a:"Ductus cysticus, Ductus hepaticus communis, Leberunterrand."}
+  ],
+  quiz:[{q:"Was ist kein Kriterium der Critical View of Safety?",o:["Calot-Dreieck frei präpariert","Unteres Drittel der Gallenblase vom Leberbett gelöst","Zwei Strukturen ziehen zur Gallenblase","Intraoperative Cholangiografie durchgeführt"],c:3,e:"Die Cholangiografie ist eine zusätzliche Option, aber kein Kriterium der CVS."}]
+});
+
+// Tokyo-Kriterien als Rechner (Schweregrad)
+fill("score","tokyo",{
+  syn:["TG18","Cholezystitis-Schweregrad"],
+  s:{
+    kurz:`<p>Die Tokyo Guidelines 2018 (TG18) legen fest, wann eine <b>akute Cholezystitis</b> vorliegt und wie schwer sie ist. Der Schweregrad hilft bei der Entscheidung: sofort operieren, später operieren oder zuerst drainieren.</p>`,
+    erklaerung:`<p><b>Diagnose:</b></p>`+
+      H.tbl(["Gruppe","Kriterien"],[
+        ["A – lokal","Murphy-Zeichen; Schmerz, Druckschmerz oder Resistenz im rechten Oberbauch"],
+        ["B – systemisch","Fieber; erhöhtes CRP; erhöhte Leukozyten"],
+        ["C – Bildgebung","Typische Zeichen einer akuten Cholezystitis"]
+      ])+
+      `<p><b>Verdacht:</b> ein A-Kriterium plus ein B-Kriterium. <b>Gesichert:</b> zusätzlich C.</p>
+      <p><b>Schweregrad:</b> Im Rechner unten alles ankreuzen, was zutrifft. Schon ein Organversagen bedeutet Grad III.</p>`+
+      H.unsicher("Die deutsche S3-Leitlinie Gallensteine nennt TG18 nicht als verbindliche Einteilung. Die Tokyo-Kriterien sind international verbreitet und werden in Prüfungen gern gefragt."),
+    tabelle:H.tbl(["Grad","Bedeutung"],[
+      ["I – leicht","Weder Grad II noch Grad III"],
+      ["II – mittel","Leukozyten über 18 000/µl, tastbare druckschmerzhafte Resistenz im rechten Oberbauch, Beschwerden länger als 72 Stunden oder ausgeprägte lokale Entzündung (Gangrän, Abszess, gallige Peritonitis, emphysematöse Cholezystitis)"],
+      ["III – schwer","Versagen eines Organsystems: Kreislauf (Katecholamine nötig), Bewusstsein, Atmung (PaO₂/FiO₂ unter 300), Niere (Oligurie, Kreatinin über 2,0 mg/dl), Leber (INR über 1,5), Gerinnung (Thrombozyten unter 100 000/µl)"]
+    ],true),
+    pruefung:`<p>Ein Patient mit Cholezystitis braucht Noradrenalin, um den Blutdruck zu halten. Welcher Schweregrad? <b>Grad III</b>, weil ein Organsystem versagt.</p>`
+  },
+  calc:{items:[
+    {id:"k",label:"Kreislauf: Katecholamine nötig",pts:100},
+    {id:"b",label:"Bewusstseinsstörung",pts:100},
+    {id:"a",label:"Atmung: PaO₂/FiO₂ unter 300",pts:100},
+    {id:"n",label:"Niere: Oligurie oder Kreatinin über 2,0 mg/dl",pts:100},
+    {id:"l",label:"Leber: INR über 1,5",pts:100},
+    {id:"g",label:"Gerinnung: Thrombozyten unter 100 000/µl",pts:100},
+    {id:"w",label:"Leukozyten über 18 000/µl",pts:10},
+    {id:"r",label:"Tastbare druckschmerzhafte Resistenz im rechten Oberbauch",pts:10},
+    {id:"d",label:"Beschwerden länger als 72 Stunden",pts:10},
+    {id:"e",label:"Ausgeprägte lokale Entzündung (Gangrän, Abszess, gallige Peritonitis, emphysematös)",pts:10}
+  ],
+  show: p => p>=100?"Grad III – schwer":p>=10?"Grad II – mittel":"Grad I – leicht",
+  interpret: p => "Nach TG18: "+(p>=100?"Organversagen: intensivmedizinische Stabilisierung, Gallenblase je nach Zustand drainieren oder in erfahrenem Zentrum operieren.":
+                 p>=10?"Mittelschwer: frühe Cholezystektomie, wenn Patient und Team es erlauben; sonst Drainage.":
+                 "Leicht: frühe laparoskopische Cholezystektomie.")},
+  sources:[{t:"Studie: Yokoe M et al. Tokyo Guidelines 2018: diagnostic criteria and severity grading of acute cholecystitis. J Hepatobiliary Pancreat Sci 2018;25:41–54",u:"https://pubmed.ncbi.nlm.nih.gov/29032636/"}, src("galle")],
+  links:[["k","cholezystolithiasis"],["op","cholezystektomie"]],
+  cards:[{q:"Tokyo-Kriterien: Wann ist eine Cholezystitis gesichert?",a:"Ein lokales Zeichen (A) plus ein systemisches Zeichen (B) plus typische Bildgebung (C)."},
+         {q:"Tokyo Grad II – nenne zwei Kriterien.",a:"Leukozyten über 18 000/µl, tastbare Resistenz, Dauer über 72 h, ausgeprägte lokale Entzündung."}],
+  quiz:[{q:"Cholezystitis seit 4 Tagen, sonst stabil, keine Organdysfunktion. Tokyo-Grad?",o:["I","II","III","Keine Cholezystitis"],c:1,e:"Beschwerden länger als 72 Stunden sind ein Grad-II-Kriterium."}]
+});
+
+/* ---- 12_divertikulitis.js ---- */
+// Inhaltsblock 1: Divertikelkrankheit/Divertikulitis, CDD, Hinchey
+fill("k","divertikulitis",{
+  s:{
+    kurz:`<ul>
+      <li><b>Typisch:</b> Schmerz im linken Unterbauch, Fieber, erhöhtes CRP. Man spricht auch von der „Linksappendizitis“.</li>
+      <li><b>Diagnose:</b> Untersuchung, Labor (Leukozyten, CRP, Urin) und <b>Schnittbildgebung</b> (Sonografie oder CT). Keine Koloskopie in der akuten Phase.</li>
+      <li><b>Einteilen nach CDD</b>, denn davon hängt alles Weitere ab.</li>
+      <li><b>Unkompliziert (1b):</b> konservativ; ohne Risikofaktoren auch ohne Antibiotika und ambulant möglich.</li>
+      <li><b>Abszess:</b> stationär, Antibiotika, ab etwa 3 cm Drainage erwägen.</li>
+      <li><b>Freie Perforation mit Peritonitis:</b> Operation innerhalb von 6 Stunden.</li>
+      <li>Ob nach Schüben elektiv operiert wird, hängt <b>nicht von der Zahl der Schübe</b> ab, sondern von Komplikationen und Lebensqualität.</li>
+    </ul>`,
+    definition:`<ul>
+      <li><b>Divertikulose:</b> Ausstülpungen der Schleimhaut durch Lücken der Muskelschicht. Es sind <b>Pseudodivertikel</b>, weil nicht die ganze Wand ausgestülpt ist. Ohne Beschwerden ist das keine Krankheit.</li>
+      <li><b>Divertikelkrankheit:</b> Die Divertikel machen Beschwerden oder Komplikationen.</li>
+      <li><b>Divertikulitis:</b> Entzündung der Divertikel und ihrer Umgebung. Kompliziert ist sie bei Perforation, Fistel oder Abszess.</li>
+    </ul>
+    <p>Divertikel werden mit dem Alter häufiger: Jeder zweite bis dritte Mensch in Deutschland entwickelt im Lauf des Lebens Divertikel. In Europa sitzen sie meist im Sigma.</p>`,
+    anatomie:`<ul>
+      <li>Divertikel entstehen dort, wo <b>Blutgefäße die Muskelschicht durchbohren</b>. Das sind Schwachstellen der Wand.</li>
+      <li>Das <b>Sigma</b> hat den engsten Durchmesser und den höchsten Druck im Kolon; deshalb ist es am häufigsten betroffen.</li>
+      <li>Wichtige Nachbarn bei Fisteln oder Operation: Blase, Vagina und Uterus, linker Harnleiter, Iliakalgefäße, Dünndarm.</li>
+    </ul>`,
+    entstehung:`<ol>
+      <li>Ein <b>hoher Druck im Darm</b> (z. B. bei ballaststoffarmer Ernährung und hartem Stuhl) und eine mit dem Alter <b>schwächere Darmwand</b> treffen zusammen.</li>
+      <li>Die Schleimhaut wird an den Durchtrittsstellen der Gefäße durch die Muskulatur gepresst: <b>Divertikel</b>.</li>
+      <li>Im Divertikelhals bleiben Stuhl und Bakterien liegen. Die dünne Wand wird gereizt, es entstehen kleine Verletzungen: <b>Entzündung</b>, meist zuerst als Mikroperforation.</li>
+      <li>Die Entzündung greift auf das umgebende Fett über (<b>Peridivertikulitis</b>).</li>
+      <li>Je nach Abwehr: Abheilung, gedeckte Perforation mit Abszess, Fistel zu einem Nachbarorgan oder freie Perforation mit Peritonitis.</li>
+      <li>Wiederholte Entzündungen hinterlassen Narben: Wandverdickung bis zur <b>Stenose</b>.</li>
+    </ol>
+    <p><b>Divertikelblutung:</b> Das Gefäß am Divertikelhals wird mechanisch geschädigt und reißt ein. Das ist ein eigener Weg und hat mit Entzündung meist nichts zu tun.</p>`,
+    klinik:`<ul>
+      <li>Schmerz im linken Unterbauch, oft seit einigen Tagen, Fieber, Übelkeit, veränderter Stuhlgang.</li>
+      <li>Druckschmerz, eventuell tastbare Walze im linken Unterbauch.</li>
+      <li><b>Hinweise auf Komplikationen:</b> Peritonismus des ganzen Bauchs (Perforation), Luft oder Stuhl im Urin (Fistel zur Blase), Stuhlgang aus der Vagina (Fistel zur Vagina), Ileus (Stenose).</li>
+      <li>Bei Immunsuppression oder Steroidtherapie können die Zeichen trotz schwerem Verlauf gering sein.</li>
+    </ul>`,
+    diagnostik:`<ol>
+      <li><b>Untersuchung und Labor:</b> Leukozyten, CRP, Urinstatus.</li>
+      <li><b>Schnittbildgebung</b> zur Sicherung der Diagnose: Sonografie oder CT. Die CT ist so zu wählen, dass die Strahlendosis gering bleibt. MRT nicht routinemäßig.</li>
+      <li>Aus Klinik und Bildgebung den <b>CDD-Typ</b> festlegen und die <b>Risikofaktoren</b> erfassen.</li>
+      <li><b>Keine Koloskopie</b> zur Diagnose der akuten Divertikulitis.</li>
+      <li><b>Nach dem Abheilen</b> (etwa 6–8 Wochen) über eine Koloskopie entscheiden, abhängig von Verlauf, anhaltenden Beschwerden, Alter und Bildgebung, um ein Karzinom nicht zu übersehen.</li>
+    </ol>`,
+    klassifikation:`<p>Grundlage ist die <b>CDD-Klassifikation</b> der S3-Leitlinie. Die ältere Hinchey-Einteilung beschreibt nur die perforierte Divertikulitis.</p>`,
+    therapie:`<p><b>Konservativ:</b></p>
+      <ul>
+        <li>Unkomplizierte Divertikelkrankheit und Divertikulitis (1a/1b) zuerst konservativ.</li>
+        <li><b>1b ohne Risikofaktoren:</b> Antibiotika können bei engmaschiger Kontrolle weggelassen werden. Ambulant ist möglich, wenn der Verlauf nicht schwer ist und die Kontrolle gesichert ist.</li>
+        <li>Risikofaktoren erfassen, zum Beispiel Immunsuppression, schwere Begleiterkrankungen oder deutliche Entzündungszeichen; dann eher Antibiotika und stationär.</li>
+        <li><b>Komplizierte Divertikulitis:</b> Antibiotika. Bei 2a stationär behandeln und überwachen.</li>
+        <li>Mesalazin, Probiotika oder Rifaximin werden für die akute unkomplizierte Divertikulitis nicht empfohlen.</li>
+      </ul>
+      <p><b>Interventionell:</b> Makroabszess (2b) stationär mit Antibiotika und chirurgischer Mitbeurteilung. Abszesse über etwa 3 cm können sonografisch oder CT-gesteuert drainiert werden.</p>
+      <p><b>Operativ – Notfall:</b></p>
+      <ul>
+        <li><b>Freie Perforation mit Peritonitis (2c):</b> Operation innerhalb von 6 Stunden.</li>
+        <li>Bevorzugt: <b>Sigmaresektion mit primärer Anastomose und vorgeschaltetem Ileostoma</b>.</li>
+        <li><b>Hartmann-Operation</b> bei Sepsis oder instabilem Kreislauf.</li>
+        <li>Bei eitriger Peritonitis (2c1) ist laparoskopische Lavage mit Drainage ohne Resektion eine Alternative.</li>
+        <li><b>Damage Control:</b> Darmenden verschlossen lassen, Unterdrucktherapie, Anastomose in einem zweiten Eingriff innerhalb von 72 Stunden.</li>
+      </ul>
+      <p><b>Operativ – elektiv:</b></p>
+      <ul>
+        <li>Nach unkomplizierter Divertikulitis ohne Beschwerden <b>keine</b> elektive Sigmaresektion.</li>
+        <li>Nach erfolgreich konservativ behandeltem Mikroabszess (2a) keine elektive Operation.</li>
+        <li>Nach Makroabszess (2b): Operation im Intervall kann angeboten werden, etwa 6 Wochen nach Abschluss der Behandlung.</li>
+        <li>Rezidivierende Divertikulitis (3b): Die Entscheidung hängt nicht von der Zahl der Schübe ab. Eine Resektion kann die Lebensqualität verbessern.</li>
+        <li>Fistel oder symptomatische Stenose (3c): Operation.</li>
+        <li>Wenn technisch möglich, minimalinvasiv operieren.</li>
+      </ul>`,
+    komplikationen:`<ul>
+      <li><b>Der Krankheit:</b> Abszess, Perforation, Peritonitis, Fistel (Blase, Vagina, Dünndarm, Haut), Stenose mit Ileus, Divertikelblutung.</li>
+      <li><b>Der Operation:</b> Anastomoseninsuffizienz, Verletzung des linken Harnleiters, Blutung, Wundinfektion, Probleme am Stoma, Narbenhernie.</li>
+    </ul>`,
+    nachsorge:`<ul>
+      <li>Nach dem Abheilen über eine Koloskopie entscheiden.</li>
+      <li>Ballaststoffreiche Ernährung, normales Körpergewicht und Bewegung gelten als vorbeugend.</li>
+      <li>Nach Hartmann-Operation oder Ileostoma die Wiederherstellung der Darmpassage planen.</li>
+    </ul>`,
+    stimmt:
+      H.stimmt("Nach zwei Schüben muss das Sigma raus","stimmt nicht","Die Zahl der Schübe ist kein Grund für eine Operation. Entscheidend sind Komplikationen und die Lebensqualität.")+
+      H.stimmt("Jede Divertikulitis braucht Antibiotika","stimmt nicht","Bei unkomplizierter Divertikulitis ohne Risikofaktoren können Antibiotika bei engmaschiger Kontrolle weggelassen werden.")+
+      H.stimmt("Nüsse, Körner und Popcorn sind bei Divertikeln verboten","stimmt nicht","Dafür gibt es keinen Beleg. Ballaststoffreiche Kost wird eher empfohlen.")+
+      H.stimmt("Bei Divertikulitis sofort koloskopieren, um einen Tumor auszuschließen","stimmt nicht","In der akuten Phase soll keine Koloskopie zur Diagnose erfolgen. Über eine Koloskopie wird nach dem Abheilen entschieden."),
+    pruefung:`<p><b>Typische Fallen:</b></p>
+      <ul>
+        <li>Immunsupprimierte Patienten unterschätzen.</li>
+        <li>Ein Karzinom übersehen, das wie eine Divertikulitis aussieht.</li>
+        <li>Die alte Zwei-Schübe-Regel zitieren.</li>
+      </ul>
+      <p><b>Typische Fragen:</b></p>
+      <ul>
+        <li>Warum sind Kolondivertikel Pseudodivertikel, und warum sitzen sie meist im Sigma?</li>
+        <li>Erklären Sie die CDD-Klassifikation und die Therapie je Typ.</li>
+        <li>Hartmann-Operation oder primäre Anastomose bei perforierter Divertikulitis – wann was?</li>
+        <li>Woran denken Sie bei Pneumaturie?</li>
+      </ul>`,
+    leitlinie:
+      H.rec("A","Untersuchung und Labor (Leukozyten, CRP, Urin) sollen erfolgen.","Empfehlung 5.3")+
+      H.rec("A","Zur Diagnose soll eine Schnittbildgebung erfolgen: Sonografie oder CT.","Empfehlungen 5.6 und 5.7")+
+      H.rec("A","Risikofaktoren und Prognose sollen bei der Diagnose erfasst werden.","Empfehlung 6.21")+
+      H.rec("A","Mikroabszess (2a): stationäre Behandlung und Überwachung. Makroabszess (2b): stationär, Antibiotika, chirurgische Mitbeurteilung.","Empfehlungen 6.24 und 7.6")+
+      H.rec("B","Freie Perforation mit Peritonitis (2c): Operation innerhalb von 6 Stunden.","Empfehlung 7.10")+
+      H.rec("B","Generalisierte Peritonitis: Sigmaresektion mit primärer Anastomose und Ileostoma bevorzugen; Hartmann bei Sepsis oder Instabilität.","Empfehlung 8.3")+
+      H.rec("B","Elektive Operation nicht von der Zahl der Schübe abhängig machen.","Empfehlung 7.12")+
+      H.recBundle("Weitere Empfehlungen (gebündelt)",[
+        "Keine Koloskopie zur Diagnose der akuten Divertikulitis (B); nach Abheilen individuell entscheiden (B).",
+        "1b ohne Risikofaktoren: Antibiotika können bei engmaschiger Kontrolle entfallen (0); ambulante Behandlung möglich (0).",
+        "Komplizierte Divertikulitis: Antibiotika (B).",
+        "Abszess über etwa 3 cm: Drainage möglich (0). Intervalloperation nach 2b kann angeboten werden (0), etwa 6 Wochen nach Abschluss (B).",
+        "Keine elektive Resektion nach unkomplizierter Divertikulitis ohne Beschwerden (B) und nach konservativ behandeltem 2a (B).",
+        "Resektion kann bei 3b die Lebensqualität verbessern (B). Fistel oder Stenose (3c): operieren (B).",
+        "Eitrige Peritonitis (2c1): laparoskopische Lavage als Alternative (B). Damage Control möglich (0).",
+        "Minimalinvasive Sigmaresektion bevorzugen, wenn technisch möglich (B).",
+        "Keine Mesalazin-, Probiotika- oder Rifaximin-Therapie bei akuter unkomplizierter Divertikulitis."
+      ])
+  },
+  sources:[src("divertikel"),
+    {t:"Studie: Hinchey EJ, Schaal PG, Richards GK. Treatment of perforated diverticular disease of the colon. Adv Surg 1978;12:85–109",u:"https://pubmed.ncbi.nlm.nih.gov/735943/"}],
+  links:[["score","cdd"],["score","hinchey"],["op","sigmaresektion"],["notfall","perforation"],["notfall","akutes-abdomen"]],
+  cards:[
+    {q:"CDD 1b – Antibiotika nötig?",a:"Ohne Risikofaktoren können sie bei engmaschiger Kontrolle entfallen (Empfehlungsgrad 0)."},
+    {q:"Ab welcher Größe gilt ein Divertikelabszess als Makroabszess (CDD 2b)?",a:"Ab etwa 3 cm (früher 1 cm)."},
+    {q:"Freie Perforation bei Divertikulitis – Zeitfenster für die OP?",a:"Innerhalb von 6 Stunden (Empfehlungsgrad B)."},
+    {q:"Wann Hartmann statt primärer Anastomose?",a:"Bei Sepsis oder instabilem Kreislauf."},
+    {q:"Spielt die Zahl der Divertikulitis-Schübe für die OP-Indikation eine Rolle?",a:"Nein. Entscheidend sind Komplikationen und Lebensqualität."}
+  ],
+  quiz:[
+    {q:"Erste Divertikulitis, CT: Wandverdickung, 2 cm großer Abszess. Patient stabil. Vorgehen?",o:["Sofortige Sigmaresektion","Stationär, Antibiotika, Überwachung","Ambulant ohne Antibiotika","Koloskopie am nächsten Tag"],c:1,e:"Mikroabszess bis etwa 3 cm = CDD 2a: stationär mit Antibiotika. Keine Koloskopie in der akuten Phase."},
+    {q:"Welcher Befund ist eine klare Indikation zur elektiven Sigmaresektion?",o:["Zwei unkomplizierte Schübe","Kolovesikale Fistel","Divertikulose in der Vorsorge-Koloskopie","Konservativ geheilter Mikroabszess"],c:1,e:"Fisteln und symptomatische Stenosen (CDD 3c) sollen operiert werden."}
+  ]
+});
+
+fill("score","cdd",{
+  title:"CDD-Klassifikation der Divertikelkrankheit",
+  s:{
+    kurz:`<p>Die <b>Classification of Diverticular Disease</b> der deutschen Leitlinie teilt alle Formen ein: von der stummen Divertikulose bis zur Blutung. Jeder Typ hat eine eigene Therapie.</p>`,
+    tabelle:H.tbl(["Typ","Bedeutung","Kurz zur Therapie"],[
+      ["0","Asymptomatische Divertikulose (Zufallsbefund)","Keine Therapie"],
+      ["1a","Symptomatische unkomplizierte Divertikelkrankheit, ohne Entzündungszeichen","Konservativ"],
+      ["1b","Akute unkomplizierte Divertikulitis mit Entzündung im Umgebungsgewebe","Konservativ; ohne Risikofaktoren ohne Antibiotika möglich"],
+      ["2a","Akut kompliziert: Mikroabszess (bis etwa 3 cm)","Stationär, Antibiotika"],
+      ["2b","Akut kompliziert: Makroabszess (über etwa 3 cm), parakolisch oder retroperitoneal","Stationär, Antibiotika, Drainage erwägen; Intervall-OP kann angeboten werden"],
+      ["2c1","Freie Perforation, eitrige Peritonitis","Notfall-OP innerhalb von 6 Stunden"],
+      ["2c2","Freie Perforation, kotige Peritonitis","Notfall-OP innerhalb von 6 Stunden"],
+      ["3a","Chronische symptomatische unkomplizierte Divertikelkrankheit","Nicht operieren"],
+      ["3b","Rezidivierende Divertikulitis ohne Komplikationen","OP-Entscheidung nach Lebensqualität, nicht nach Zahl der Schübe"],
+      ["3c","Rezidivierende Divertikulitis mit Komplikationen (Fistel, Stenose)","Operieren"],
+      ["4","Divertikelblutung","Endoskopisch, interventionell oder operativ je nach Schwere"]
+    ],true)+
+    H.unsicher("Die Leitlinie von 2021 hat die Grenze zwischen Mikro- und Makroabszess von 1 cm auf etwa 3 cm angehoben. Ältere Bücher und Fragensammlungen nennen noch 1 cm. Typ 0 und 4 sind nach der ursprünglichen CDD-Fassung von 2014 wiedergegeben, weil sie im abgerufenen Leitlinientext nicht sichtbar waren."),
+    pruefung:`<p>Typische Frage: Abszess von 4 cm am Sigma, Patient stabil. CDD-Typ und Vorgehen? <b>2b</b>: stationär, Antibiotika, Drainage erwägen, chirurgisch mitbeurteilen.</p>`
+  },
+  sources:[src("divertikel")],
+  links:[["k","divertikulitis"],["score","hinchey"]],
+  cards:[{q:"CDD 2c1 vs. 2c2?",a:"2c1 eitrige, 2c2 kotige Peritonitis bei freier Perforation."},
+         {q:"CDD 3c?",a:"Rezidivierende Divertikulitis mit Komplikationen wie Fistel oder Stenose – OP-Indikation."}],
+  quiz:[{q:"Welcher CDD-Typ bezeichnet die Divertikelblutung?",o:["2c2","3c","4","0"],c:2,e:"Typ 4 ist die Divertikelblutung."}]
+});
+
+fill("score","hinchey",{
+  s:{
+    kurz:`<p>Ältere, international weit verbreitete Einteilung der <b>komplizierten (perforierten) Divertikulitis</b>. In Deutschland ist die CDD-Klassifikation maßgeblich, Hinchey wird aber oft gefragt.</p>`,
+    tabelle:H.tbl(["Stadium","Bedeutung"],[
+      ["I","Perikolischer oder mesenterialer Abszess"],
+      ["II","Abszess im Becken, retroperitoneal oder entfernt vom Darm"],
+      ["III","Eitrige generalisierte Peritonitis"],
+      ["IV","Kotige generalisierte Peritonitis"]
+    ]),
+    erklaerung:`<p>Grob entsprechen Hinchey I und II den CDD-Typen 2a und 2b, Hinchey III dem Typ 2c1 und Hinchey IV dem Typ 2c2. Unkomplizierte Formen erfasst Hinchey nicht.</p>`
+  },
+  sources:[{t:"Studie: Hinchey EJ, Schaal PG, Richards GK. Treatment of perforated diverticular disease of the colon. Adv Surg 1978;12:85–109",u:"https://pubmed.ncbi.nlm.nih.gov/735943/"}],
+  links:[["score","cdd"],["k","divertikulitis"]],
+  cards:[{q:"Hinchey III und IV?",a:"III: eitrige generalisierte Peritonitis. IV: kotige generalisierte Peritonitis."}]
+});
+
 // Typ-Register: Wo liegt was, wie heißt der Abschnittsaufbau?
 const TYPES = {
   k:      {list:KRANKHEITEN,sections:K_SECTIONS,label:"Krankheitsbild"},
@@ -444,13 +1092,16 @@ function viewEntry(typ,id){
   if(e.s.kurz) html += `<div class="kurz"><h3>${esc(t.sections[0][1])}</h3>${e.s.kurz}</div>`;
   // Rechner (bei Scores)
   if(e.calc) html += calcHtml(e);
+  let num = 0;
   t.sections.forEach(([key,label],i)=>{
     if(key==="kurz" && e.s.kurz) return;
     let body = e.s[key];
     if(key==="quellen") body = e.sources.length ? `<ol class="src">${e.sources.map(s=>`<li>${s.u?`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`:esc(s.t)}</li>`).join("")}</ol>` : "";
     if(key==="links") body = linksHtml(e);
     if(key==="klassifikation" && !body) body = linksHtml(e,"score");
-    html += `<details class="sec"${i<2&&body?" open":""}><summary><span class="n">${i+1}</span><span class="st">${esc(label)}</span></summary><div class="body">${body||`<p class="empty">Folgt.</p>`}</div></details>`;
+    if(!body && e.status!=="geplant") return;
+    num++;
+    html += `<details class="sec"${num<=2&&body?" open":""}><summary><span class="n">${num}</span><span class="st">${esc(label)}</span></summary><div class="body">${body||`<p class="empty">Folgt.</p>`}</div></details>`;
   });
   // Links bei Typen ohne eigenen Link-Abschnitt
   if(!t.sections.some(s=>s[0]==="links") && e.links.length) html += `<div class="group-title">Siehe auch</div>${linksHtml(e)}`;
@@ -481,7 +1132,7 @@ function bindCalc(e){
       else vals[el.dataset.id] = parseFloat(el.value);
     });
     const r = e.calc.compute ? e.calc.compute(vals,sum) : sum;
-    res.innerHTML = `<div class="v">${r} Punkte</div><div class="i">${esc(e.calc.interpret(r))}</div>`;
+    res.innerHTML = `<div class="v">${e.calc.show?e.calc.show(r):r+" Punkte"}</div><div class="i">${esc(e.calc.interpret(r))}</div>`;
   };
   box.addEventListener("input",upd); upd();
 }
@@ -596,10 +1247,19 @@ function viewInfo(){
     <p><b>Quellen:</b> Inhalte stützen sich auf deutsche Leitlinien (AWMF, DGAV, Leitlinienprogramm Onkologie), bei Medikamenten auf die Fachinformation. Studien sind als „Studie:“ gekennzeichnet. Unsichere Aussagen sind gelb markiert.</p>
     <p><b>Empfehlungsgrade:</b></p>
     ${H.rec("A","Starke Empfehlung")}${H.rec("B","Empfehlung")}${H.rec("0","Offene Empfehlung")}${H.rec("EK","Konsens der Leitliniengruppe ohne ausreichende Studienlage")}
-    <p style="margin-top:12px"><b>Wichtiger Hinweis:</b> Diese App dient dem Lernen. Sie ersetzt keine ärztliche Entscheidung im Einzelfall und nicht den Blick in die aktuelle Leitlinie oder Fachinformation.</p>
+    <p style="margin-top:12px"><a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/leitlinien">Alle verwendeten Leitlinien</a></p><p style="margin-top:12px"><b>Wichtiger Hinweis:</b> Diese App dient dem Lernen. Sie ersetzt keine ärztliche Entscheidung im Einzelfall und nicht den Blick in die aktuelle Leitlinie oder Fachinformation.</p>
   </div>`;
 }
-const footer = () => `<footer class="note">VCH Kompass · ${VERSION} · <a href="#/info">Hinweise</a></footer>`;
+const footer = () => `<footer class="note">VCH Kompass · ${VERSION} · <a href="#/leitlinien">Leitlinien</a> · <a href="#/info">Hinweise</a></footer>`;
+function viewLeitlinien(){
+  setHead("Leitlinien","Verwendete Quellen",true);
+  const L = (typeof LL!=="undefined")?LL:{};
+  const uses = k => ALL().filter(({e})=>e.sources.some(s=>s.u===L[k].u)).map(({typ,e})=>`<a class="chip" href="#/${typ}/${e.id}">${esc(e.title)}</a>`).join("");
+  const groups = [...new Set(Object.values(L).map(x=>x.gebiet))];
+  $app.innerHTML = `<div class="h2">Leitlinien</div><p class="sub">Alle Leitlinien, auf die sich die Kapitel stützen. Tippen öffnet die Leitlinie bei der AWMF oder beim Verlag.</p>`+
+    groups.map(g=>`<div class="group-title">${esc(g)}</div>`+Object.keys(L).filter(k=>L[k].gebiet===g).map(k=>
+      `<div class="list" style="padding:12px 14px"><a href="${esc(L[k].u)}" target="_blank" rel="noopener"><b>${esc(L[k].kurz)}</b></a><div style="font-size:14px;margin:4px 0 8px">${esc(L[k].t)}</div>${L[k].hinweis?H.unsicher(esc(L[k].hinweis)):""}<div class="chips">${uses(k)}</div></div>`).join("")).join("");
+}
 function notFound(){ setHead("Nicht gefunden","",true); $app.innerHTML = `<p class="sub">Diese Seite gibt es nicht.</p>`; }
 
 /* ---------- 6) Router ---------- */
@@ -620,6 +1280,7 @@ function route(){
   else if(a==="lernen") viewLernen();
   else if(a==="suche") viewSuche(b||"");
   else if(a==="info") viewInfo();
+  else if(a==="leitlinien") viewLeitlinien();
   else if(TYPES[a]) viewEntry(a,b);
   else notFound();
   window.scrollTo(0,0);

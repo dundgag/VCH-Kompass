@@ -1,0 +1,18 @@
+// Zentrale Liste der verwendeten Leitlinien. Kapitel verweisen per LL.xxx darauf.
+const LL = {
+  appendizitis: {t:"S1-Leitlinie Empfehlungen zur Therapie der akuten Appendizitis bei Erwachsenen (DGAV), AWMF 088-011, Stand 12/2021",
+    u:"https://register.awmf.org/de/leitlinien/detail/088-011", kurz:"S1 Appendizitis 2021", gebiet:"Kolon"},
+  lamn: {t:"S2k-Leitlinie Diagnostik, Therapie und Nachsorge von low-grade muzinösen Neoplasien der Appendix (LAMN), AWMF 088-012, 2024",
+    u:"https://register.awmf.org/de/leitlinien/detail/088-012", kurz:"S2k LAMN 2024", gebiet:"Kolon"},
+  divertikel: {t:"S3-Leitlinie Divertikelkrankheit/Divertikulitis (DGVS, DGAV), AWMF 021-020, Version 2.0, 11/2021",
+    u:"https://register.awmf.org/de/leitlinien/detail/021-020", kurz:"S3 Divertikelkrankheit 2021", gebiet:"Kolon"},
+  galle: {t:"S3-Leitlinie Prävention, Diagnostik und Behandlung von Gallensteinen (DGVS, DGAV), AWMF 021-008, Stand 2018",
+    u:"https://register.awmf.org/de/leitlinien/detail/021-008", kurz:"S3 Gallensteine 2018", gebiet:"Galle",
+    hinweis:"Laut AWMF länger als 5 Jahre nicht aktualisiert, die Überarbeitung läuft. Empfehlungen gelten bis zur Neufassung als Orientierung."},
+  herniasurge: {t:"HerniaSurge Group: International guidelines for groin hernia management. Hernia 2018;22:1–165",
+    u:"https://doi.org/10.1007/s10029-017-1668-x", kurz:"HerniaSurge 2018 (international)", gebiet:"Hernie"},
+  herniasurgeDE: {t:"Weyhe D et al.: HerniaSurge – Kommentar der CAH/DGAV und der Deutschen Herniengesellschaft. Chirurg 2018;89:631–638",
+    u:"https://doi.org/10.1007/s00104-018-0673-7", kurz:"DGAV/DHG-Kommentar zu HerniaSurge", gebiet:"Hernie"}
+};
+// Quelle aus der Liste holen
+const src = k => ({t:LL[k].t, u:LL[k].u});
