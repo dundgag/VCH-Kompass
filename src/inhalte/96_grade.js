@@ -5,7 +5,7 @@
   // Morbus Crohn
   const c = K("crohn");
   c.s.therapie = c.s.therapie.replace(/<div class="box unsicher">.*?<\/div>$/s,
-    H.unsicher("Zu Stenosebehandlung (Resektion, Strikturoplastik, Dilatation) und laparoskopischem Zugang waren im abgerufenen Teil der Leitlinie keine nummerierten Empfehlungen sichtbar; diese Punkte folgen dem üblichen Vorgehen."));
+    H.unsicher("Die S3-Leitlinie Morbus Crohn (DGVS) enthält in den Kapiteln zu Therapie, Remissionserhaltung und Fisteln keine nummerierten Empfehlungen zur Stenosebehandlung (Dilatation, Strikturoplastik, Resektion), zum intraabdominellen Abszess oder zum laparoskopischen Zugang. Diese Punkte folgen hier dem üblichen chirurgischen Vorgehen und sind nicht leitlinienbelegt."));
   c.s.leitlinie =
     H.rec("A","Nichtrauchen: Patienten zur Abstinenz motivieren.","Empfehlung 5.4")+
     H.rec("A","Perianaler Abszess: vor konservativer Therapie ausschließen bzw. drainieren.","Empfehlung 6.10")+
@@ -13,12 +13,14 @@
     H.rec("B","Operation als Alternative vor einer Immunsuppression erwägen.","Empfehlung 4.4")+
     H.rec("B","Postoperative Prophylaxe nach Risiko: ohne Risikofaktoren keine Erhaltungstherapie und Endoskopie nach 6 Monaten; mit Risikofaktoren Thiopurin oder Anti-TNF direkt nach der OP.","Empfehlung 5.17")+
     H.rec("B","Enterovesikale, hoch sezernierende enterokutane und retroperitoneale Fisteln: Operation.","Empfehlung 6.6")+
+    H.rec("B","Komplexe perianale Fisteln: Infliximab als Primärtherapie, nachdem ein Abszess ausgeschlossen oder drainiert ist.","Empfehlung 6.3")+
     H.rec("B","Versagen der Therapie oder stark eingeschränkte Lebensqualität bei perianalem Crohn: Deviationsstoma.","Empfehlung 6.11")+
     H.recBundle("Weitere Empfehlungen (gebündelt)",[
       "Ileozäkalresektion und Infliximab bei isoliertem Ileozäkalbefall mit kurzer Anamnese und Steroidversagen gleichwertig (Konsens, 4.14).",
       "Steroide vor der OP reduzieren oder absetzen (sollte, 4.16); Ernährungsdefizite ausgleichen (sollte, 4.15).",
       "Fortführen oder Pausieren von Biologika/Thiopurinen abwägen (sollte, 4.17).",
       "Endoskopie 6–12 Monate nach Ileozäkalresektion (sollte, 3.25).",
+      "Ano-, rektogenitale und urethrale Fisteln interdisziplinär in einem spezialisierten Zentrum behandeln (Konsens, 6.2); Antibiotika zur kurzfristigen Linderung möglich (0, 6.5).",
       "Asymptomatische perianale Fisteln nur ausnahmsweise operieren (6.7); sezernierende Fistel mit Faden drainieren (sollte, 6.8).",
       "Fistelverschluss nur bei endoskopischer Remission (sollte, 6.13); plastischer Verschluss oder LIFT möglich (0, 6.15); Proktektomie bei anhaltendem Versagen möglich (0, 6.12)."
     ]);
@@ -66,7 +68,7 @@
 
   // Schilddrüsenkarzinom
   const t = K("sd-ca");
-  t.s.leitlinie = H.unsicher("Die Grade stammen aus der Konsultationsfassung 1.01 (Februar 2025); die endgültige Fassung von 2025 kann einzelne Empfehlungen abweichend formulieren. Medulläres und anaplastisches Karzinom: Grade hier noch nicht geprüft.")+
+  t.s.leitlinie = H.unsicher("Die Grade stammen aus der Konsultationsfassung 1.01 (Februar 2025); die endgültige Fassung von 2025 kann einzelne Empfehlungen abweichend formulieren. Zum medullären und anaplastischen Karzinom fand ich in den Kapiteln zu Chirurgie, Radiojod und Nachsorge keine Empfehlungen; diese Angaben folgen dem üblichen Vorgehen.")+
     H.rec("B","Thyreoidektomie beim PTC über 1 cm sowie bei Multifokalität, familiärer Form, extrathyreoidaler Ausdehnung, Metastasen oder aggressiver Variante.","Empfehlung 5.2")+
     H.rec("0","Hemithyreoidektomie in begründeten Fällen ohne Risikofaktoren.","Empfehlung 5.3")+
     H.rec("EK","cN1: zentrale Lymphadenektomie mit Thyreoidektomie.","Empfehlung 5.4")+
