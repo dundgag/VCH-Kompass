@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#123c3a">
+<meta name="theme-color" content="#3a4429">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="VCH Kompass">
@@ -13,15 +13,15 @@
 <title>VCH Kompass – Viszeralchirurgie</title>
 <style>
 :root{
-  --bg:#f4f1ea; --card:#fffdf8; --ink:#1d2624; --muted:#5f6b68; --line:#e2ddd2;
-  --brand:#123c3a; --brand2:#1f5e59; --accent:#c8553d; --accent-soft:#f6e1da;
-  --ok:#2f7d4f; --warn:#b7791f; --info:#2b6cb0;
+  --bg:#ecebe0; --card:#f9f8f1; --ink:#1f2318; --muted:#5e6352; --line:#d8d6c4;
+  --brand:#3a4429; --brand2:#56642f; --accent:#a8842a; --accent-soft:#f1e8cf;
+  --ok:#4a6b2a; --warn:#b7791f; --info:#2b6cb0;
   --r:14px; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
   --nav-h:60px;
 }
 @media (prefers-color-scheme:dark){
-  :root{--bg:#0f1716;--card:#17211f;--ink:#e6ece9;--muted:#9aa8a4;--line:#2a3734;
-    --brand:#0b2725;--brand2:#5fb3a8;--accent:#e07a5f;--accent-soft:#3a2420;}
+  :root{--bg:#14160f;--card:#1d2016;--ink:#e8e8dc;--muted:#a3a690;--line:#30342a;
+    --brand:#262d1b;--brand2:#9aab62;--accent:#d4ad4a;--accent-soft:#332c18;}
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;overflow-x:hidden}
@@ -30,18 +30,24 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacS
 a{color:var(--brand2)}
 button{font:inherit;color:inherit}
 /* Kopf */
-header{position:sticky;top:0;z-index:20;background:var(--brand);color:#fff;padding:calc(var(--safe-t) + 8px) 14px 10px;display:flex;align-items:center;gap:10px}
+header{position:sticky;top:0;z-index:20;background:
+  radial-gradient(ellipse 60px 22px at 12% 30%,rgba(28,32,18,.55),transparent 70%),
+  radial-gradient(ellipse 80px 26px at 48% 80%,rgba(92,104,58,.55),transparent 70%),
+  radial-gradient(ellipse 50px 18px at 78% 25%,rgba(122,108,66,.45),transparent 70%),
+  radial-gradient(ellipse 70px 20px at 95% 85%,rgba(28,32,18,.5),transparent 70%),
+  radial-gradient(ellipse 40px 16px at 30% 90%,rgba(122,108,66,.4),transparent 70%),
+  var(--brand);border-bottom:4px solid;border-image:linear-gradient(90deg,#000 0 33.3%,#dd0000 33.3% 66.6%,#ffcc00 66.6%) 1;color:#fff;padding:calc(var(--safe-t) + 8px) 14px 10px;display:flex;align-items:center;gap:10px}
 header .back{background:none;border:0;color:#fff;font-size:22px;padding:2px 8px 2px 0;cursor:pointer;display:none}
 header .back.show{display:block}
-header h1{font-size:17px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.2px}
-header h1 small{display:block;font-size:11px;font-weight:400;opacity:.75}
+header h1{font-size:16px;text-transform:uppercase;letter-spacing:1.5px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.2px}
+header h1 small{display:block;font-size:11px;font-weight:400;opacity:.8;text-transform:none;letter-spacing:.3px}
 header .ibtn{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;width:36px;height:36px;font-size:17px;cursor:pointer;flex:none}
-#searchbar{display:none;background:var(--brand);padding:0 14px 10px;position:sticky;top:calc(var(--safe-t) + 54px);z-index:19}
+#searchbar{display:none;background:var(--brand);padding:0 14px 10px;position:sticky;top:calc(var(--safe-t) + 58px);z-index:19}
 #searchbar.show{display:block}
 #searchbar input{width:100%;border:0;border-radius:10px;padding:10px 12px;font-size:16px;background:#fff;color:#1d2624}
 /* Inhalt */
 main{padding:14px 14px calc(var(--nav-h) + var(--safe-b) + 24px);max-width:760px;margin:0 auto}
-.h2{font-size:22px;font-weight:700;margin:4px 0 4px;line-height:1.25}
+.h2{font-size:22px;font-weight:800;letter-spacing:.2px;margin:4px 0 4px;line-height:1.25}
 .sub{color:var(--muted);font-size:14px;margin:0 0 14px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;cursor:pointer;text-decoration:none;color:inherit;display:block;min-width:0}
@@ -57,7 +63,7 @@ main{padding:14px 14px calc(var(--nav-h) + var(--safe-b) + 24px);max-width:760px
 .row .chev{color:var(--muted);flex:none}
 .group-title{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:18px 2px 6px;font-weight:600}
 .badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;background:var(--line);color:var(--muted);white-space:nowrap;flex:none}
-.badge.fertig{background:#dcefe3;color:var(--ok)}
+.badge.fertig{background:#dfe6cc;color:var(--ok)}
 .badge.entwurf{background:#fbefd5;color:var(--warn)}
 @media (prefers-color-scheme:dark){.badge.fertig{background:#1d3a28}.badge.entwurf{background:#3a3020}}
 /* Kapitel */
@@ -66,7 +72,7 @@ main{padding:14px 14px calc(var(--nav-h) + var(--safe-b) + 24px);max-width:760px
 details.sec{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
 details.sec>summary{list-style:none;padding:12px 14px;font-weight:650;cursor:pointer;display:flex;gap:10px;align-items:center}
 details.sec>summary::-webkit-details-marker{display:none}
-details.sec>summary .n{width:24px;height:24px;border-radius:50%;background:var(--brand2);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+details.sec>summary .n{width:24px;height:24px;border-radius:4px;background:var(--brand2);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
 details.sec>summary .st{flex:1;min-width:0}
 details.sec>summary:after{content:"›";transform:rotate(90deg);color:var(--muted);transition:.2s}
 details.sec[open]>summary:after{transform:rotate(-90deg)}
