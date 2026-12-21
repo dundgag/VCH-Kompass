@@ -53,6 +53,7 @@ main{padding:14px 14px calc(var(--nav-h) + var(--safe-b) + 24px);max-width:760px
 .tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;cursor:pointer;text-decoration:none;color:inherit;display:block;min-width:0}
 .tile b{display:block;font-size:15px;line-height:1.3}
 .tile span{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.oic{width:30px;height:30px;display:block;margin-bottom:6px;fill:none;stroke:var(--brand2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .tile .ic{font-size:22px;margin-bottom:4px;display:block}
 .list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:14px}
 .row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--line);text-decoration:none;color:inherit;min-width:0}
@@ -208,12 +209,14 @@ const OP_SECTIONS = [
 const P_SECTIONS = [["kurz","Das Wichtigste in Kürze"],["inhalt","Im Detail"],["stimmt","Stimmt das?"],["pruefung","Prüfungsfragen"],["quellen","Quellen"]];
 const S_SECTIONS = [["kurz","Wofür?"],["erklaerung","Erklärung"],["tabelle","Einteilung"],["pruefung","Prüfungsfragen"],["quellen","Quellen"]];
 
+const ORGAN_IC = {oesophagus:'<path d="M10 2v13c0 3 2 5 5 5h5M14 2v11c0 2 1 3 3 3h3"/><path d="M10 6h4M10 10h4" opacity=".5"/>',magen:'<path d="M9 2h3v4c0 1.5 1 2.5 3 2.5 3 0 5 2.5 5 5.5 0 4-3.5 7-8 7s-8-3-8-7c0-3 2-5 3-6.5C8 6.5 9 5.5 9 4z"/><path d="M8 13c1 3 4 4 7 3" opacity=".5"/>',duenndarm:'<path d="M3 5h15a2.5 2.5 0 0 1 0 5H6a2.5 2.5 0 0 0 0 5h12a2.5 2.5 0 0 1 0 5H8"/>',kolon:'<path d="M5 20V6c0-1.5 1-2 2-2h10c1 0 2 .5 2 2v9c0 2-1.5 2.5-3 2.5s-3 1-3 2.5v2"/><path d="M5 9h1.5M5 14h1.5M10 4v1.5M14 4v1.5M19 9h-1.5" opacity=".5"/>',prokto:'<path d="M8 2v9c0 3 2 5 4 5s4-2 4-5V2"/><path d="M10.5 16v3M13.5 16v3"/><ellipse cx="12" cy="20" rx="4" ry="1.6"/>',leber:'<path d="M3 9c0-3 3-5 7-5 5 0 11 .5 11 3.5 0 3-5 6.5-9 9.5-2 1.5-4 2-5 0C5 15 3 12 3 9z"/><path d="M12 4.5v7" opacity=".5"/>',galle:'<path d="M7 2c0 3 2 4 5 5M17 2c0 3-2 4-5 5M12 7v15"/><path d="M12 11c-2 0-3-1-4.5-1C5.5 10 4 12 4 14.5 4 17.5 6 19 8 19s3.5-2 3.5-4"/>',pankreas:'<path d="M3 14c0-3 2-5.5 4.5-5.5 3 0 4 2 7 2s4-2.5 6-2.5c1.2 0 1.8 1 1 2.2-1.2 2-4 3-7 4-3 1-5 3.5-8 3.5-2 0-3.5-1.5-3.5-3.7z"/><path d="M6.5 14c4 0 8-1.5 13-4" opacity=".5"/>',milz:'<path d="M8 4c5-1.5 11 3 11 9 0 5-4 8.5-8 7.5-3-.7-3-3-1-5 1.5-1.5 1.5-3 0-4C8 10 5 5 8 4z"/>',bauchwand:'<path d="M2 11h7M15 11h7M2 15h7M15 15h7M2 19h20"/><path d="M9 15v-4c0-5.5 6-5.5 6 0v4"/>',endokrin:'<path d="M11 9c-1-4-6-5-7-1-1 4 1 9 4 9 2 0 3-2 3-4zM13 9c1-4 6-5 7-1 1 4-1 9-4 9-2 0-3-2-3-4z"/><path d="M11 13h2M12 2v6" opacity=".6"/>',peritoneum:'<circle cx="12" cy="12" r="9"/><path d="M7 12c2-3.5 8-3.5 10 0-2 3.5-8 3.5-10 0z" opacity=".6"/>'};
+const organIc = id => `<svg class="oic" viewBox="0 0 24 24" aria-hidden="true">${ORGAN_IC[id]||""}</svg>`;
 const ORGANE = [
-  {id:"oesophagus",name:"Ösophagus",ic:"│"},{id:"magen",name:"Magen",ic:"◒"},{id:"duenndarm",name:"Dünndarm",ic:"∿"},
-  {id:"kolon",name:"Kolon und Rektum",ic:"∩"},{id:"prokto",name:"Proktologie",ic:"○"},{id:"leber",name:"Leber",ic:"◗"},
-  {id:"galle",name:"Gallenwege",ic:"⌁"},{id:"pankreas",name:"Pankreas",ic:"≋"},{id:"milz",name:"Milz",ic:"◖"},
-  {id:"bauchwand",name:"Bauchwand und Hernien",ic:"▭"},{id:"endokrin",name:"Endokrine Chirurgie",ic:"✦",sub:"Schilddrüse, Nebenschilddrüse, Nebenniere"},
-  {id:"peritoneum",name:"Peritoneum",ic:"◌"}
+  {id:"oesophagus",name:"Ösophagus"},{id:"magen",name:"Magen"},{id:"duenndarm",name:"Dünndarm"},
+  {id:"kolon",name:"Kolon und Rektum"},{id:"prokto",name:"Proktologie"},{id:"leber",name:"Leber"},
+  {id:"galle",name:"Gallenwege"},{id:"pankreas",name:"Pankreas"},{id:"milz",name:"Milz"},
+  {id:"bauchwand",name:"Bauchwand und Hernien"},{id:"endokrin",name:"Endokrine Chirurgie",sub:"Schilddrüse, Nebenschilddrüse, Nebenniere"},
+  {id:"peritoneum",name:"Peritoneum"}
 ];
 
 // Kurzform zum Anlegen geplanter Einträge
@@ -406,14 +409,14 @@ function viewOrgane(){
   <div class="grid">${ORGANE.map(o=>{
     const n = KRANKHEITEN.filter(k=>k.organ===o.id);
     const f = n.filter(k=>k.status!=="geplant").length;
-    return `<a class="tile" href="#/organ/${o.id}"><span class="ic">${o.ic}</span><b>${esc(o.name)}</b><span>${n.length} Themen${f?` · ${f} verfügbar`:""}</span></a>`;
+    return `<a class="tile" href="#/organ/${o.id}">${organIc(o.id)}<b>${esc(o.name)}</b><span>${n.length} Themen${f?` · ${f} verfügbar`:""}</span></a>`;
   }).join("")}</div>${footer()}`;
 }
 function viewOrgan(id){
   const o = ORGANE.find(x=>x.id===id); if(!o) return notFound();
   setHead(o.name,o.sub||"Organ",true);
   const ks = KRANKHEITEN.filter(k=>k.organ===id);
-  $app.innerHTML = `<div class="h2">${esc(o.name)}</div>${o.sub?`<p class="sub">${esc(o.sub)}</p>`:""}
+  $app.innerHTML = `<div style="display:flex;gap:10px;align-items:center">${organIc(o.id)}<div class="h2">${esc(o.name)}</div></div>${o.sub?`<p class="sub">${esc(o.sub)}</p>`:""}
     <div class="list">${ks.map(k=>row(`#/k/${k.id}`,k.title,k.syn.join(", "),k.status)).join("")}</div>`;
 }
 function viewList(typ,title,sub,groupKey){
