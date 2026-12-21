@@ -86,6 +86,12 @@ const LL = {
     u:"https://doi.org/10.1007/s00103-018-2706-2", kurz:"KRINKO Wundinfektionen 2018", gebiet:"Perioperativ"},
   bgb: {t:"Bürgerliches Gesetzbuch § 630e Aufklärungspflichten (Patientenrechtegesetz)",
     u:"https://www.gesetze-im-internet.de/bgb/__630e.html", kurz:"BGB § 630e Aufklärung", gebiet:"Perioperativ"},
+  pankreatitis: {t:"S3-Leitlinie Pankreatitis (DGVS), AWMF 021-003, Version 2.0, 09/2021",
+    u:"https://www.dgvs.de/leitlinien/leber-galle-pankreas/pankreatitis/", kurz:"S3 Pankreatitis 2021", gebiet:"Pankreas"},
+  ulkus: {t:"S2k-Leitlinie Helicobacter pylori und gastroduodenale Ulkuskrankheit (DGVS), AWMF 021-001, Version 4.0, 07/2022",
+    u:"https://www.dgvs.de/leitlinien/oberer-gi-trakt/helicobacter-pylori-und-gastroduodenale-ulkuskrankheit/", kurz:"S2k H. pylori und Ulkus 2022", gebiet:"Magen"},
+  wsesIAI: {t:"Sartelli M et al.: The management of intra-abdominal infections from a global perspective: 2017 WSES guidelines. World J Emerg Surg 2017;12:29",
+    u:"https://doi.org/10.1186/s13017-017-0141-6", kurz:"WSES intraabdominelle Infektionen 2017 (international)", gebiet:"Notfall"},
   herniasurgeDE: {t:"Weyhe D et al.: HerniaSurge – Kommentar der CAH/DGAV und der Deutschen Herniengesellschaft. Chirurg 2018;89:631–638",
     u:"https://doi.org/10.1007/s00104-018-0673-7", kurz:"DGAV/DHG-Kommentar zu HerniaSurge", gebiet:"Hernie"}
 };
