@@ -92,6 +92,10 @@ const LL = {
     u:"https://www.dgvs.de/leitlinien/oberer-gi-trakt/helicobacter-pylori-und-gastroduodenale-ulkuskrankheit/", kurz:"S2k H. pylori und Ulkus 2022", gebiet:"Magen"},
   wsesIAI: {t:"Sartelli M et al.: The management of intra-abdominal infections from a global perspective: 2017 WSES guidelines. World J Emerg Surg 2017;12:29",
     u:"https://doi.org/10.1186/s13017-017-0141-6", kurz:"WSES intraabdominelle Infektionen 2017 (international)", gebiet:"Notfall"},
+  gerd: {t:"S2k-Leitlinie Gastroösophageale Refluxkrankheit und eosinophile Ösophagitis (DGVS), AWMF 021-013, Version 3.0, 03/2023",
+    u:"https://www.dgvs.de/leitlinien/oberer-gi-trakt/gastrooesophageale-refluxkrankheit-und-eosinophile-oesophagitis/", kurz:"S2k GERD 2023", gebiet:"Ösophagus"},
+  achalasie: {t:"Oude Nijhuis RAB et al.: European guidelines on achalasia: United European Gastroenterology and European Society of Neurogastroenterology and Motility recommendations. United European Gastroenterol J 2020;8:13–33",
+    u:"https://doi.org/10.1177/2050640620903213", kurz:"UEG/ESNM Achalasie 2020 (international)", gebiet:"Ösophagus"},
   herniasurgeDE: {t:"Weyhe D et al.: HerniaSurge – Kommentar der CAH/DGAV und der Deutschen Herniengesellschaft. Chirurg 2018;89:631–638",
     u:"https://doi.org/10.1007/s00104-018-0673-7", kurz:"DGAV/DHG-Kommentar zu HerniaSurge", gebiet:"Hernie"}
 };
