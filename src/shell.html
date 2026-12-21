@@ -134,6 +134,9 @@ nav a{display:flex;flex-direction:column;align-items:center;justify-content:cent
 nav a .ni{font-size:20px;line-height:1}
 nav a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .upd{position:fixed;left:12px;right:12px;bottom:calc(var(--nav-h) + var(--safe-b) + 10px);z-index:40;background:var(--accent);color:#1b1f12;border:0;border-radius:12px;padding:12px;font-weight:600;font-size:14px;font-family:inherit;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#hinweis{position:fixed;inset:0;z-index:100;background:rgba(20,24,14,.72);display:flex;align-items:center;justify-content:center;padding:calc(var(--safe-t) + 16px) 14px calc(var(--safe-b) + 16px)}
+.hwbox{background:var(--card);color:var(--ink);border-radius:18px;max-width:560px;width:100%;max-height:100%;display:flex;flex-direction:column;padding:16px 16px 14px;box-shadow:0 10px 40px rgba(0,0,0,.35);border-top:5px solid var(--accent)}
+ul.hw{padding-left:18px;margin:6px 0 10px}ul.hw li{margin-bottom:7px;font-size:14.5px;line-height:1.4}.hwscroll{overflow:auto;-webkit-overflow-scrolling:touch;min-height:0}#hwok{flex-shrink:0}
 nav a.on{color:var(--accent);font-weight:600}
 footer.note{font-size:12px;color:var(--muted);text-align:center;margin-top:24px}
 </style>
@@ -603,6 +606,24 @@ function viewSuche(q){
 }
 
 /* ---------- Info ---------- */
+/* ---------- Hinweis beim ersten Öffnen ---------- */
+const HINWEIS_VERSION = "1", HINWEIS_KEY = "vch.hinweis";
+const HINWEIS_HTML = `<ul class="hw">
+  <li><b>Kein Medizinprodukt.</b> Der VCH Kompass ist eine private Lern- und Nachschlagehilfe zur Vorbereitung auf Prüfungen. Er ist kein Medizinprodukt im Sinne der Medizinprodukte-Verordnung (MDR) und nicht für Diagnose, Therapieentscheidung oder Dosierung am Patienten bestimmt.</li>
+  <li><b>Keine Gewähr.</b> Die Inhalte wurden sorgfältig, aber mit Unterstützung einer KI zusammengestellt. Fehler, Lücken und veraltete Angaben sind möglich. Für Richtigkeit, Vollständigkeit und Aktualität wird keine Haftung übernommen.</li>
+  <li><b>Immer die Originalquelle prüfen.</b> Maßgeblich sind die aktuelle Leitlinie, die Fachinformation, der Standard deines Hauses und die Entscheidung der verantwortlichen Ärztin oder des verantwortlichen Arztes im Einzelfall.</li>
+  <li><b>Rechner und Scores</b> dienen nur der Übung. Ergebnisse vor jeder klinischen Verwendung selbst nachrechnen.</li>
+  <li><b>Keine Patientendaten eingeben.</b> Die App speichert nur deinen Lernstand auf diesem Gerät.</li>
+</ul>`;
+function zeigeHinweis(force){
+  let ok=false; try{ ok = localStorage.getItem(HINWEIS_KEY)===HINWEIS_VERSION; }catch(e){}
+  if(ok && !force) return;
+  const d=document.createElement("div"); d.id="hinweis"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true");
+  d.innerHTML=`<div class="hwbox"><div class="h2" style="margin-bottom:6px">Bitte vor der Nutzung lesen</div><div class="hwscroll">${HINWEIS_HTML}</div>
+    <button class="btn" id="hwok" style="width:100%;margin-top:8px">Verstanden</button></div>`;
+  document.body.appendChild(d); document.body.style.overflow="hidden";
+  d.querySelector("#hwok").onclick=()=>{ try{ localStorage.setItem(HINWEIS_KEY,HINWEIS_VERSION); }catch(e){} d.remove(); document.body.style.overflow=""; };
+}
 function viewInfo(){
   setHead("Über die App","Version "+VERSION+" · Stand "+BUILD,true);
   $app.innerHTML = `<div class="h2">VCH Kompass</div><p class="sub">Lernen und Nachschlagen in der Viszeralchirurgie – vom Common Trunk bis zur Facharztprüfung.</p>
@@ -611,8 +632,9 @@ function viewInfo(){
     <p><b>Quellen:</b> Inhalte stützen sich auf deutsche Leitlinien (AWMF, DGAV, Leitlinienprogramm Onkologie), bei Medikamenten auf die Fachinformation. Studien sind als „Studie:“ gekennzeichnet. Unsichere Aussagen sind gelb markiert.</p>
     <p><b>Empfehlungsgrade:</b></p>
     ${H.rec("A","Starke Empfehlung")}${H.rec("B","Empfehlung")}${H.rec("0","Offene Empfehlung")}${H.rec("EK","Konsens der Leitliniengruppe ohne ausreichende Studienlage")}<p style="margin-top:8px">Wo es keine deutsche Leitlinie gibt, stützen sich Kapitel auf internationale Leitlinien. Deren Empfehlungen sind als „stark“ oder „schwach“ (GRADE) gekennzeichnet.</p>
-    <p style="margin-top:12px"><a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/leitlinien">Alle verwendeten Leitlinien</a></p><p style="margin-top:12px"><b>Wichtiger Hinweis:</b> Diese App dient dem Lernen. Sie ersetzt keine ärztliche Entscheidung im Einzelfall und nicht den Blick in die aktuelle Leitlinie oder Fachinformation.</p>
+    <p style="margin-top:12px"><a class="btn" style="display:block;text-align:center;text-decoration:none" href="#/leitlinien">Alle verwendeten Leitlinien</a></p><p style="margin-top:12px"><b>Wichtige Hinweise:</b></p>${HINWEIS_HTML}<p><button class="btn" id="hwagain" style="width:100%">Hinweis beim Start erneut anzeigen</button></p>
   </div>`;
+  document.getElementById("hwagain").onclick=()=>zeigeHinweis(true);
 }
 const footer = () => `<footer class="note">VCH Kompass · ${VERSION} · <a href="#/leitlinien">Leitlinien</a> · <a href="#/info">Hinweise</a></footer>`;
 function viewLeitlinien(){
@@ -673,6 +695,7 @@ document.getElementById("sbtn").onclick = () => { const sb=document.getElementBy
 let st; document.getElementById("q").addEventListener("input",ev=>{ clearTimeout(st); st=setTimeout(()=>{ const h="#/suche/"+encodeURIComponent(ev.target.value);
   if(location.hash.startsWith("#/suche")){ history.replaceState(null,"",h); route(); } else location.hash = h; },200); });
 route();
+zeigeHinweis(false);
 </script>
 </body>
 </html>
