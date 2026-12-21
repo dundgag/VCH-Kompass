@@ -95,7 +95,7 @@ details.sec .body{padding:0 14px 14px}
 .box b.lbl{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.6px;margin-bottom:2px}
 .rec{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px}
 .rec .g{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;margin-bottom:4px;color:#fff}
-.g-S{background:#2f7d4f}.g-W{background:#7a7f86}.g-GP{background:#6b4fa0}
+.g-ST{background:#5e6352}.g-C{background:#7a7f86}.g-D{background:#7a7f86}.g-S{background:#2f7d4f}.g-W{background:#7a7f86}.g-GP{background:#6b4fa0}
 .g-A{background:#2f7d4f}.g-B{background:#2b6cb0}.g-0{background:#7a7f86}.g-EK{background:#6b4fa0}
 .src{font-size:14px;padding-left:18px}
 .src li{margin-bottom:6px}
@@ -182,7 +182,7 @@ const H = {
   rec(grad, text, ll){
     const n = {A:"Empfehlungsgrad A – starke Empfehlung („soll“)",B:"Empfehlungsgrad B – Empfehlung („sollte“)",
       "0":"Empfehlungsgrad 0 – offene Empfehlung („kann“)",EK:"Expertenkonsens",
-      S:"Starke Empfehlung (international, GRADE)",W:"Schwache Empfehlung (international, GRADE)",GP:"Gute klinische Praxis (international)"}[grad];
+      S:"Starke Empfehlung (international, GRADE)",W:"Schwache Empfehlung (international, GRADE)",GP:"Gute klinische Praxis (international)",ST:"Statement (Aussage ohne Empfehlungsgrad)",C:"Empfehlungsgrad C (ältere Graduierung, schwach)",D:"Empfehlungsgrad D (ältere Graduierung, sehr schwach)"}[grad];
     return `<div class="rec"><span class="g g-${grad}">${n}</span><div>${text}</div>${ll?`<div class="hint" style="margin:4px 0 0">${ll}</div>`:""}</div>`;
   },
   // schwächere Empfehlungen gebündelt

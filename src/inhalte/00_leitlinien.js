@@ -28,6 +28,11 @@ const LL = {
     u:"https://www.leitlinienprogramm-onkologie.de/leitlinien/magenkarzinom/", kurz:"S3 Magenkarzinom 3.1 (2025)", gebiet:"Onkologie"},
   oesophagus: {t:"S3-Leitlinie Diagnostik und Therapie der Plattenepithelkarzinome und Adenokarzinome des Ösophagus, Leitlinienprogramm Onkologie, AWMF 021-023OL, Version 4.0, Dezember 2023",
     u:"https://www.leitlinienprogramm-onkologie.de/leitlinien/oesophaguskarzinom/", kurz:"S3 Ösophaguskarzinom 4.0 (2023)", gebiet:"Onkologie"},
+  pankreas: {t:"S3-Leitlinie Exokrines Pankreaskarzinom, Leitlinienprogramm Onkologie, AWMF 032-010OL, Version 3.1, September 2024 (Living Guideline)",
+    u:"https://www.leitlinienprogramm-onkologie.de/leitlinien/pankreaskarzinom/", kurz:"S3 Pankreaskarzinom 3.1 (2024)", gebiet:"Onkologie",
+    hinweis:"Living Guideline mit regelmäßigen Updates. Ein Teil der Empfehlungen nutzt noch die ältere Graduierung mit C und D."},
+  hcc: {t:"S3-Leitlinie Diagnostik und Therapie des Hepatozellulären Karzinoms und biliärer Karzinome, Leitlinienprogramm Onkologie, AWMF 032-053OL, Version 5.0/5.1, August 2024",
+    u:"https://www.leitlinienprogramm-onkologie.de/leitlinien/hcc-und-biliaere-karzinome/", kurz:"S3 HCC und biliäre Karzinome 5 (2024)", gebiet:"Onkologie"},
   herniasurgeDE: {t:"Weyhe D et al.: HerniaSurge – Kommentar der CAH/DGAV und der Deutschen Herniengesellschaft. Chirurg 2018;89:631–638",
     u:"https://doi.org/10.1007/s00104-018-0673-7", kurz:"DGAV/DHG-Kommentar zu HerniaSurge", gebiet:"Hernie"}
 };
