@@ -12,19 +12,30 @@
 .abxf button{flex-shrink:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px;line-height:1;font-family:inherit;cursor:pointer}
 .abxf button.on{background:var(--accent);border-color:var(--accent);color:#1b1f12}
 .abxg{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:14px 2px 6px}
-.abxc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
-.abxc .top{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
-.abxc .sit{font-weight:700;font-size:15.5px;line-height:1.3}
-.abxc .sit a{color:inherit;text-decoration:underline;text-decoration-color:var(--muted);text-underline-offset:3px}
+.abxd{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.abxd>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px;cursor:pointer;min-height:48px}
+.abxd>summary::-webkit-details-marker{display:none}
+.abxd .nm{flex:1;font-weight:700;font-size:16px;line-height:1.25}
+.abxd .nd{display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+.abxd .chev{font-size:22px;color:var(--muted);transition:transform .15s;margin-left:2px}
+.abxd[open] .chev{transform:rotate(90deg)}
+.abxd[open]>summary{border-bottom:1px solid var(--line)}
+.abxd .bd{padding:4px 12px 10px}
+.abxs{padding:10px 0;border-bottom:1px dashed var(--line)}
+.abxs:last-of-type{border-bottom:0}
+.abxln{display:inline-block;margin-top:6px;font-size:14px;font-weight:600;color:var(--brand2)}
+.abxs .top{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.abxs .sit{font-weight:600;font-size:15px;line-height:1.3}
+.abxs .sit a{color:inherit;text-decoration:underline;text-decoration-color:var(--muted);text-underline-offset:3px}
 .need{flex-shrink:0;font-size:12px;font-weight:700;border-radius:6px;padding:3px 7px;white-space:nowrap}
 .need-nein{background:var(--line);color:var(--ink)}.need-ja{background:#56642f;color:#fff}.need-breit{background:#9b3b2e;color:#fff}.need-kann{background:#a8842a;color:#1b1f12}
-.abxc .what{margin-top:6px;font-size:14.5px;line-height:1.4}
-.abxc .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
-.abxc .dau{font-size:13px;font-weight:600;border:1px solid var(--accent);color:var(--ink);border-radius:6px;padding:2px 7px}
+.abxs .what{margin-top:6px;font-size:14.5px;line-height:1.4}
+.abxs .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.abxs .dau{font-size:13px;font-weight:600;border:1px solid var(--accent);color:var(--ink);border-radius:6px;padding:2px 7px}
 .abxq{font-size:12px;color:var(--muted)}
-.abxc .rg{cursor:pointer;border:0;font-family:inherit}
-.abxc .rgx{display:none;margin-top:8px;font-size:13.5px;line-height:1.4;background:var(--bg);border-radius:8px;padding:8px 10px}
-.abxc .rgx.show{display:block}
+.abxs .rg{cursor:pointer;border:0;font-family:inherit}
+.abxs .rgx{display:none;margin-top:8px;font-size:13.5px;line-height:1.4;background:var(--bg);border-radius:8px;padding:8px 10px}
+.abxs .rgx.show{display:block}
 .abxhint{font-size:13px;color:var(--muted);margin:-4px 2px 8px}
 `; document.head.appendChild(st);
   // Filter per Event-Delegation, weil die Seite per innerHTML entsteht
@@ -34,8 +45,8 @@
     document.querySelectorAll("[data-abxg]").forEach(el=>{ el.style.display = (g==="alle"||el.dataset.abxg===g) ? "" : "none"; });
   });
   document.addEventListener("click",ev=>{
-    const r=ev.target.closest(".abxc button.rg"); if(!r) return;
-    const box=r.closest(".abxc").querySelector(".rgx"), k=r.dataset.k;
+    const r=ev.target.closest(".abxs button.rg"); if(!r) return;
+    const box=r.closest(".abxs").querySelector(".rgx"), k=r.dataset.k;
     if(box.classList.contains("show") && box.dataset.k===k){ box.classList.remove("show"); return; }
     box.dataset.k=k; box.innerHTML=`<b>${k} – ${ABX_REG[k][0]}:</b> ${ABX_REG[k][1]}`; box.classList.add("show");
   });
@@ -53,37 +64,56 @@ const ABX_REG = {
 const rg = k => `<span class="rg rg-${k}" title="${ABX_REG[k][0]}">${k}</span>`;
 const NEED = {nein:"keine AB",kann:"AB optional",ja:"Antibiotika",breit:"breit, sofort"};
 
-// [Gruppe, Situation (HTML), Bedarf, Bausteine, Text, Dauer, Quelle]
-const ABX_ROWS = [
-  ["Appendix",H.link("k","appendizitis","Unkomplizierte Appendizitis")+" mit OP","ja",["A"],"Sofort nach Diagnose beginnen.","einmalig perioperativ","S1 Appendizitis"],
-  ["Appendix","Unkomplizierte Appendizitis, konservativ","ja",["A"],"Antibiotika allein möglich, OP aber wirksamer. Nicht bei Appendikolith.","nach Hausstandard","S1 Appendizitis"],
-  ["Appendix","Perforation, Abszess, Peritonitis","ja",["A","B"],"Nach der OP fortsetzen; Abszess: Antibiotika plus Drainage.","etwa 3–5 Tage","S1 Appendizitis, PEG"],
-  ["Galle",H.link("k","cholezystolithiasis","Akute Cholezystitis")+", unkompliziert","kann",[],"Kein sicherer Beleg für Antibiotika; frühe Cholezystektomie.","nach OP beenden (TG18: Grad I/II binnen 24 h)","S3 Galle, TG18"],
-  ["Galle","Cholezystitis mit Sepsis, Abszess oder Perforation","ja",["A","B"],"Sofort beginnen (A).","4–7 Tage nach Sanierung","S3 Galle, TG18"],
-  ["Galle",H.link("k","choledocholithiasis","Akute Cholangitis"),"ja",["A","B"],"Sofort; ERC mit Papillotomie innerhalb von 24 h, im Schock sofort drainieren.","4–7 Tage nach Drainage","S3 Galle, TG18"],
-  ["Galle","Elektive ERC","nein",[],"Keine Prophylaxe (A); Antibiotika nur bei unvollständiger Gangsanierung.","","S3 Galle"],
-  ["Kolon",H.link("k","divertikulitis","Divertikulitis CDD 1b")+" ohne Risikofaktoren","kann",[],"Antibiotika können bei engmaschiger Kontrolle entfallen (0).","","S3 Divertikel"],
-  ["Kolon","CDD 1b mit Risikofaktoren","ja",["A"],"Immunsuppression, schwere Begleiterkrankung, deutliche Entzündung: eher stationär.","nach Verlauf","S3 Divertikel"],
-  ["Kolon","CDD 2a/2b (Abszess)","ja",["A"],"Antibiotika (B); ab etwa 3 cm Drainage erwägen.","nach Verlauf","S3 Divertikel"],
-  ["Kolon","CDD 2c (Perforation, Peritonitis)","breit",["B"],"Notfall-OP innerhalb von 6 h plus Antibiotika.","nach PEG-Stufe","S3 Divertikel, PEG"],
-  ["Notfall",H.link("k","peritonitis","Sekundäre Peritonitis")+", ambulant erworben","ja",["A","B"],"Lokal Baustein A, schwer oder diffus Baustein B. Enterokokken nur bei bekannter Kolonisation.","1–5 Tage (PEG-Stufe)","PEG"],
-  ["Notfall",H.link("notfall","perforation","Ulkusperforation"),"breit",["B","F"],"Breit und früh, Kulturen auf Bakterien und Pilze; Antimykotika nur bei hohem Risiko.","3–5 Tage","WSES 2020"],
-  ["Notfall",H.link("notfall","insuffizienz","Anastomoseninsuffizienz")+", postoperative Peritonitis","breit",["C","D"],"Nosokomial: Baustein C; bei ESBL-Risiko Baustein D.","7–10 Tage","PEG"],
-  ["Notfall","Tertiäre Peritonitis, septischer Schock","breit",["C","D","F"],"Ohne Ansprechen nach 7–10 Tagen absetzen und neu Proben gewinnen.","7–10 Tage","PEG"],
-  ["Notfall",H.link("notfall","mesenterialischaemie","Akute Mesenterialischämie"),"ja",[],"Antibiotika (Klasse I) plus Heparin; Revaskularisation vor Resektion.","nach Verlauf","ESVS"],
-  ["Notfall",H.link("notfall","ogib","Varizenblutung"),"ja",[],"Antibiotika vor der Endoskopie, zusammen mit vasoaktiver Substanz.","3–7 Tage","S2k GI-Blutung"],
-  ["Pankreas",H.link("k","pankreatitis-akut","Akute Pankreatitis"),"nein",[],"Keine Prophylaxe, auch nicht bei Nekrose.","","S3 Pankreatitis"],
-  ["Pankreas","Infizierte Nekrose, Cholangitis, Abszess","ja",["P"],"Erst bei Verdacht auf Infektion; Step-up mit Drainage.","nach Verlauf","PEG, S3 Pankreatitis"],
-  ["Prokto",H.link("k","fistel","Analabszess")+" nach Drainage","nein",[],"Ausnahmen: Immunsuppression, ausgedehnte Weichteilinfektion, systemische Zeichen.","","S3 Analabszess"],
-  ["Prokto",H.link("k","haemorrhoiden","Hämorrhoiden-OP"),"nein",[],"Keine routinemäßige Prophylaxe (A), kein Routine-Metronidazol.","","S3 Hämorrhoiden"]
+// Pro Erkrankung: [Gruppe, Name, Kapitel-Link [typ,id] oder null, Situationen]
+// Situation: [Situation, Bedarf, Bausteine, Text, Dauer, Quelle]
+const ABX_DIS = [
+  ["Appendix","Akute Appendizitis",["k","appendizitis"],[
+    ["Unkompliziert, mit OP","ja",["A"],"Sofort nach Diagnose beginnen.","einmalig perioperativ","S1 Appendizitis"],
+    ["Unkompliziert, konservativ","ja",["A"],"Antibiotika allein möglich, OP aber wirksamer. Nicht bei Appendikolith.","nach Hausstandard","S1 Appendizitis"],
+    ["Perforation, Abszess, Peritonitis","ja",["A","B"],"Nach der OP fortsetzen; Abszess: Antibiotika plus Drainage.","etwa 3–5 Tage","S1 Appendizitis, PEG"]]],
+  ["Galle","Akute Cholezystitis",["k","cholezystolithiasis"],[
+    ["Unkompliziert","kann",[],"Kein sicherer Beleg für Antibiotika; frühe Cholezystektomie.","nach OP beenden (TG18: Grad I/II binnen 24 h)","S3 Galle, TG18"],
+    ["Mit Sepsis, Abszess oder Perforation","ja",["A","B"],"Sofort beginnen (A).","4–7 Tage nach Sanierung","S3 Galle, TG18"]]],
+  ["Galle","Akute Cholangitis und ERC",["k","choledocholithiasis"],[
+    ["Akute Cholangitis","ja",["A","B"],"Sofort; ERC mit Papillotomie innerhalb von 24 h, im Schock sofort drainieren.","4–7 Tage nach Drainage","S3 Galle, TG18"],
+    ["Elektive ERC","nein",[],"Keine Prophylaxe (A); Antibiotika nur bei unvollständiger Gangsanierung.","","S3 Galle"]]],
+  ["Kolon","Divertikulitis",["k","divertikulitis"],[
+    ["CDD 1b ohne Risikofaktoren","kann",[],"Antibiotika können bei engmaschiger Kontrolle entfallen (0).","","S3 Divertikel"],
+    ["CDD 1b mit Risikofaktoren","ja",["A"],"Immunsuppression, schwere Begleiterkrankung, deutliche Entzündung: eher stationär.","nach Verlauf","S3 Divertikel"],
+    ["CDD 2a/2b (Abszess)","ja",["A"],"Antibiotika (B); ab etwa 3 cm Drainage erwägen.","nach Verlauf","S3 Divertikel"],
+    ["CDD 2c (Perforation, Peritonitis)","breit",["B"],"Notfall-OP innerhalb von 6 h plus Antibiotika.","nach PEG-Stufe","S3 Divertikel, PEG"]]],
+  ["Notfall","Sekundäre Peritonitis",["k","peritonitis"],[
+    ["Ambulant erworben","ja",["A","B"],"Lokal Baustein A, schwer oder diffus Baustein B. Enterokokken nur bei bekannter Kolonisation.","1–5 Tage (PEG-Stufe)","PEG"],
+    ["Tertiär oder septischer Schock","breit",["C","D","F"],"Ohne Ansprechen nach 7–10 Tagen absetzen und neu Proben gewinnen.","7–10 Tage","PEG"]]],
+  ["Notfall","Ulkusperforation",["notfall","perforation"],[
+    ["Perforiertes Ulkus","breit",["B","F"],"Breit und früh, Kulturen auf Bakterien und Pilze; Antimykotika nur bei hohem Risiko.","3–5 Tage","WSES 2020"]]],
+  ["Notfall","Anastomoseninsuffizienz",["notfall","insuffizienz"],[
+    ["Postoperative Peritonitis","breit",["C","D"],"Nosokomial: Baustein C; bei ESBL-Risiko Baustein D.","7–10 Tage","PEG"]]],
+  ["Notfall","Akute Mesenterialischämie",["notfall","mesenterialischaemie"],[
+    ["Akute Mesenterialischämie","ja",[],"Antibiotika (Klasse I) plus Heparin; Revaskularisation vor Resektion.","nach Verlauf","ESVS"]]],
+  ["Notfall","Varizenblutung",["notfall","ogib"],[
+    ["Ösophagus- oder Fundusvarizen","ja",[],"Antibiotika vor der Endoskopie, zusammen mit vasoaktiver Substanz.","3–7 Tage","S2k GI-Blutung"]]],
+  ["Pankreas","Akute Pankreatitis",["k","pankreatitis-akut"],[
+    ["Ohne Infektion (auch nekrotisierend)","nein",[],"Keine Prophylaxe.","","S3 Pankreatitis"],
+    ["Infizierte Nekrose, Cholangitis, Abszess","ja",["P"],"Erst bei Verdacht auf Infektion; Step-up mit Drainage.","nach Verlauf","PEG, S3 Pankreatitis"]]],
+  ["Prokto","Analabszess",["k","fistel"],[
+    ["Nach Drainage","nein",[],"Keine Routine-Antibiotika. Ausnahmen: Immunsuppression, ausgedehnte Weichteilinfektion, systemische Zeichen.","","S3 Analabszess"]]],
+  ["Prokto","Hämorrhoiden-OP",["k","haemorrhoiden"],[
+    ["Operation","nein",[],"Keine routinemäßige Prophylaxe (A), kein Routine-Metronidazol.","","S3 Hämorrhoiden"]]]
 ];
 const ABX_GROUPS = [["Appendix","Appendix"],["Galle","Galle"],["Kolon","Kolon"],["Notfall","Peritonitis & Notfälle"],["Pankreas","Pankreas"],["Prokto","Prokto"]];
+const NEED_ORDER = ["nein","kann","ja","breit"];
+const needRange = items => { const n=[...new Set(items.map(i=>i[1]))].sort((a,b)=>NEED_ORDER.indexOf(a)-NEED_ORDER.indexOf(b));
+  return n.length===1 ? `<span class="need need-${n[0]}">${NEED[n[0]]}</span>` : `<span class="need need-${n[0]}">${NEED[n[0]]}</span><span class="need need-${n[n.length-1]}">${NEED[n[n.length-1]]}</span>`; };
 
-const abxCard = ([g,sit,need,regs,txt,dau,q]) => `<div class="abxc">
+const abxSit = ([sit,need,regs,txt,dau,q]) => `<div class="abxs">
   <div class="top"><div class="sit">${sit}</div><span class="need need-${need}">${NEED[need]}</span></div>
   <div class="what">${txt}</div>
   <div class="meta">${regs.map(k=>`<button class="rg rg-${k}" data-k="${k}" aria-label="Baustein ${k}: ${ABX_REG[k][0]}">${k}</button>`).join("")}${dau?`<span class="dau">Dauer: ${dau}</span>`:""}<span class="abxq">${q}</span></div>
   <div class="rgx"></div></div>`;
+const abxDis = ([g,name,ln,items]) => `<details class="abxd">
+  <summary><span class="nm">${name}</span><span class="nd">${needRange(items)}</span><span class="chev">›</span></summary>
+  <div class="bd">${items.map(abxSit).join("")}${ln?`<a class="abxln" href="#/${ln[0]}/${ln[1]}">Zum Kapitel ${name} ›</a>`:""}</div></details>`;
 
 fill("periop","abx-therapie",{
   syn:["Antibiotika","Antibiose","kalkulierte Therapie","Peritonitis","Cholangitis","Metronidazol","Piperacillin/Tazobactam","Ceftriaxon","Ertapenem","Meropenem","ESBL","Candida","Therapiedauer"],
@@ -94,8 +124,8 @@ fill("periop","abx-therapie",{
       <li><b>Kurz behandeln</b> nach erfolgreicher Sanierung (PEG): lokal ohne Risiko <b>1 Tag</b> · lokale Peritonitis <b>3 Tage</b> · ausgedehnt/Risiko <b>5 Tage</b> · nosokomial/Schock <b>7–10 Tage</b>.</li>
       <li><b>Deeskalieren</b>, sobald die Kultur da ist. Dosis nach Fachinformation und Nierenfunktion.</li>
     </ul>`,
-    inhalt:`<div class="abxf"><button class="on" data-g="alle">Alle</button>${ABX_GROUPS.map(([g,n])=>`<button data-g="${g}">${n}</button>`).join("")}</div><p class="abxhint">Tipp auf ein Kürzel (A, B, C …) zeigt die Präparate.</p>`+
-      ABX_GROUPS.map(([g,n])=>`<div data-abxg="${g}"><div class="abxg">${n}</div>${ABX_ROWS.filter(r=>r[0]===g).map(abxCard).join("")}</div>`).join("")+
+    inhalt:`<div class="abxf"><button class="on" data-g="alle">Alle</button>${ABX_GROUPS.map(([g,n])=>`<button data-g="${g}">${n}</button>`).join("")}</div><p class="abxhint">Erkrankung antippen zum Aufklappen. Tipp auf ein Kürzel (A, B, C …) zeigt die Präparate.</p>`+
+      ABX_GROUPS.map(([g,n])=>`<div data-abxg="${g}"><div class="abxg">${n}</div>${ABX_DIS.filter(r=>r[0]===g).map(abxDis).join("")}</div>`).join("")+
       `<div class="abxg">Alle Bausteine</div><div class="abxreg">${Object.entries(ABX_REG).map(([k,[n,t]])=>`<div>${rg(k)}<span><b>${n}:</b> ${t}</span></div>`).join("")}</div>`+
       `<p class="abxq" style="margin-top:4px;line-height:2">Legende: <span class="need need-nein">keine AB</span> <span class="need need-kann">AB optional</span> nur bei Risiko <span class="need need-ja">Antibiotika</span> <span class="need need-breit">breit, sofort</span></p>`+
       H.studie("STOP-IT (Sawyer RG et al., N Engl J Med 2015): Nach adäquater Fokussanierung waren etwa 4 Tage Antibiotika einer längeren Gabe nicht unterlegen.")+
