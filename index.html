@@ -168,7 +168,7 @@ footer.note{font-size:12px;color:var(--muted);text-align:center;margin-top:24px}
    Inhalte werden blockweise ergänzt. status: "geplant" | "entwurf" | "fertig"
    ===================================================================== */
 const VERSION = "1.1";
-const BUILD = "0137e23f19";
+const BUILD = "87b76e6601";
 
 /* ---------- 1) Hilfsfunktionen zum Schreiben von Inhalten ---------- */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -516,6 +516,23 @@ const LL = {
     hinweis:"Laut AWMF abgelaufen; Stand Dezember 2026 keine Neufassung gefunden. Resistenzlage und Hausstandard gehen vor."},
   tg18: {t:"Gomi H et al.: Tokyo Guidelines 2018: antimicrobial therapy for acute cholangitis and cholecystitis. J Hepatobiliary Pancreat Sci 2018;25:3–16",
     u:"https://pubmed.ncbi.nlm.nih.gov/29090866/", kurz:"Tokyo Guidelines 2018 Antibiotika (international)", gebiet:"Galle"}
+  ,eucast: {t:"EUCAST Clinical Breakpoint Tables v. 16.0 (gültig ab 01.01.2026) – Dosages used to define breakpoints",
+    u:"https://www.eucast.org/clinical_breakpoints", kurz:"EUCAST Dosierungen v16.0", gebiet:"Antibiotika",
+    hinweis:"EUCAST weist selbst darauf hin, dass die Tabelle keine Dosierungsanleitung für die klinische Praxis ist."},
+  wuerzburg: {t:"Universitätsklinikum Würzburg, Antimicrobial Stewardship: Dosierungsempfehlungen Antiinfektiva (Stand 18.01.2023, auf EUCAST-Basis)",
+    u:"https://www.hygiene.uni-wuerzburg.de/fileadmin/03210000/2024/Dosierungen18012023.pdf", kurz:"Dosistabelle UKW 2023", gebiet:"Antibiotika"},
+  dosing: {t:"dosing.de – Dosisanpassung bei Niereninsuffizienz (Abteilung Klinische Pharmakologie und Pharmakoepidemiologie, Universitätsklinikum Heidelberg)",
+    u:"https://dosing.de", kurz:"dosing.de (Nierenfunktion)", gebiet:"Antibiotika"},
+  dgaki: {t:"Brockow K et al.: Empfehlungen zum Prozedere bei angegebener Allergie gegen Penicillin/Betalaktamantibiotika. Positionspapier DGAKI u. a., Allergologie Select 2025;9:28–39",
+    u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC11905010/", kurz:"DGAKI 2025 Penicillinallergie", gebiet:"Antibiotika"},
+  esgeVarizen: {t:"Gralnek IM et al.: Endoscopic diagnosis and management of esophagogastric variceal hemorrhage. ESGE Guideline. Endoscopy 2022;54:1094–1120",
+    u:"https://www.thieme-connect.com/products/ejournals/html/10.1055/a-1939-4887", kurz:"ESGE Varizenblutung 2022", gebiet:"Notfall"},
+  candida: {t:"S1-Leitlinie Diagnose und Therapie von Candida-Infektionen (DMykG, PEG), AWMF 082-005, 2020",
+    u:"https://register.awmf.org/de/leitlinien/detail/082-005", kurz:"S1 Candida 2020", gebiet:"Antibiotika"},
+  fiMetro: {t:"Fachinformation Metronidazol B. Braun 5 mg/ml Infusionslösung (Stand November 2022)",
+    u:"https://www.fachinfo.de/pdf/004776", kurz:"FI Metronidazol i. v.", gebiet:"Antibiotika"},
+  fiPylera: {t:"Fachinformation Pylera 140 mg/125 mg/125 mg Hartkapseln (Stand Februar 2023)",
+    u:"https://www.fachinfo.de/pdf/013842", kurz:"FI Pylera", gebiet:"Antibiotika"}
 };
 // Quelle aus der Liste holen
 const src = k => ({t:LL[k].t, u:LL[k].u});
@@ -3843,165 +3860,309 @@ fill("periop","schmerz",{
 });
 
 /* ---- 62_abx_guide.js ---- */
-// Antibiotika-Guide: kalkulierte Therapie nach Erkrankung (übersichtliche Kartenansicht mit Filter)
+// Antibiotika-Guide: konkrete Verordnungen (Substanz · Dosis · Intervall · Weg) pro Erkrankung und Situation
 (function(){
   const i = PERIOP.findIndex(e=>e.id==="abx");
   PERIOP.splice(i+1,0, plan("abx-therapie","Antibiotika-Guide: Therapie nach Erkrankung"));
   const st=document.createElement("style"); st.textContent=`
-.abxreg{display:grid;gap:6px;margin:4px 0 10px}
-.abxreg div{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.35}
-.rg{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:24px;padding:0 6px;border-radius:7px;font-weight:800;font-size:13px;color:#fff}
-.rg-A{background:#56642f}.rg-B{background:#a8842a}.rg-C{background:#9b3b2e}.rg-D{background:#6a2c5a}.rg-P{background:#2f5f73}.rg-F{background:#5b5b5b}
 .abxf{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin:0 -2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .abxf::-webkit-scrollbar{display:none}
-.abxf button{flex-shrink:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px;line-height:1;font-family:inherit;cursor:pointer}
+.abxf button{flex-shrink:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font-weight:600;font-size:14px;line-height:1;font-family:inherit;cursor:pointer}
 .abxf button.on{background:var(--accent);border-color:var(--accent);color:#1b1f12}
 .abxg{font-size:12px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:14px 2px 6px}
+.abxhint{font-size:13px;color:var(--muted);margin:-4px 2px 8px}
 .abxd{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
 .abxd>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px;cursor:pointer;min-height:48px}
 .abxd>summary::-webkit-details-marker{display:none}
 .abxd .nm{flex:1;font-weight:700;font-size:16px;line-height:1.25}
 .abxd .nd{display:flex;flex-direction:column;gap:3px;align-items:flex-end}
-.abxd .chev{font-size:22px;color:var(--muted);transition:transform .15s;margin-left:2px}
+.abxd .chev{font-size:22px;color:var(--muted);transition:transform .15s}
 .abxd[open] .chev{transform:rotate(90deg)}
 .abxd[open]>summary{border-bottom:1px solid var(--line)}
-.abxd .bd{padding:4px 12px 10px}
-.abxs{padding:10px 0;border-bottom:1px dashed var(--line)}
-.abxs:last-of-type{border-bottom:0}
-.abxln{display:inline-block;margin-top:6px;font-size:14px;font-weight:600;color:var(--brand2)}
-.abxs .top{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
-.abxs .sit{font-weight:600;font-size:15px;line-height:1.3}
-.abxs .sit a{color:inherit;text-decoration:underline;text-decoration-color:var(--muted);text-underline-offset:3px}
+.abxd .bd{padding:2px 12px 12px}
 .need{flex-shrink:0;font-size:12px;font-weight:700;border-radius:6px;padding:3px 7px;white-space:nowrap}
 .need-nein{background:var(--line);color:var(--ink)}.need-ja{background:#56642f;color:#fff}.need-breit{background:#9b3b2e;color:#fff}.need-kann{background:#a8842a;color:#1b1f12}
-.abxs .what{margin-top:6px;font-size:14.5px;line-height:1.4}
-.abxs .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
-.abxs .dau{font-size:13px;font-weight:600;border:1px solid var(--accent);color:var(--ink);border-radius:6px;padding:2px 7px}
+.abxs{padding:12px 0;border-bottom:1px dashed var(--line)}
+.abxs:last-of-type{border-bottom:0}
+.abxs .top{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.abxs .sit{font-weight:700;font-size:15.5px;line-height:1.3}
+.abxs .what{margin-top:4px;font-size:14px;line-height:1.4;color:var(--muted)}
+.rxl{margin-top:10px;font-size:11.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+.rxl.l1{color:#56642f}.rxl.l2{color:#a8842a}.rxl.l3{color:#2f5f73}
+@media (prefers-color-scheme:dark){.rxl.l1{color:#9fb46a}.rxl.l3{color:#7fb3c9}}
+.rxo{margin-top:5px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.rx{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 10px;align-items:center}
+.rx .sb{font-weight:700;font-size:15px;line-height:1.25;background:none;border:0;padding:0;color:var(--ink);text-align:left;font-family:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.rx .ds{grid-column:1/2;font-size:14.5px;line-height:1.3}
+.rx .ds b{font-weight:700}
+.rx .rt{grid-row:1/3;grid-column:2;align-self:center;font-size:12px;font-weight:800;border-radius:6px;padding:4px 7px;color:#fff;white-space:nowrap}
+.rt-iv{background:#2f5f73}.rt-po{background:#56642f}.rt-ivpo{background:linear-gradient(90deg,#2f5f73 50%,#56642f 50%)}
+.rx .nt{grid-column:1/3;font-size:12.5px;color:var(--muted);line-height:1.35}
+.rxor{text-align:center;font-size:12px;font-weight:700;color:var(--muted);margin:5px 0}
+.rxplus{font-size:13px;font-weight:800;color:var(--muted);padding:0 10px;line-height:1;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg)}
+.abxmeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.dau{font-size:13px;font-weight:600;border:1px solid var(--accent);color:var(--ink);border-radius:6px;padding:2px 7px}
 .abxq{font-size:12px;color:var(--muted)}
-.abxs .rg{cursor:pointer;border:0;font-family:inherit}
-.abxs .rgx{display:none;margin-top:8px;font-size:13.5px;line-height:1.4;background:var(--bg);border-radius:8px;padding:8px 10px}
-.abxs .rgx.show{display:block}
-.abxhint{font-size:13px;color:var(--muted);margin:-4px 2px 8px}
+.abxln{display:inline-block;margin-top:8px;font-size:14px;font-weight:600;color:var(--brand2)}
+@media (prefers-color-scheme:dark){.abxln{color:#b9c98a}}
+.subd .bd p{margin:6px 0;font-size:14.5px}
+.subd .bd .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14.5px;padding-top:8px}
+.subd .bd .kv b{color:var(--muted);font-weight:600}
+.allg{display:grid;gap:6px;margin:6px 0 2px}
+.allg div{font-size:14px;line-height:1.4;padding-left:10px;border-left:3px solid var(--accent)}
 `; document.head.appendChild(st);
-  // Filter per Event-Delegation, weil die Seite per innerHTML entsteht
   document.addEventListener("click",ev=>{
     const b=ev.target.closest(".abxf button"); if(!b) return;
     const g=b.dataset.g; b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
     document.querySelectorAll("[data-abxg]").forEach(el=>{ el.style.display = (g==="alle"||el.dataset.abxg===g) ? "" : "none"; });
   });
   document.addEventListener("click",ev=>{
-    const r=ev.target.closest(".abxs button.rg"); if(!r) return;
-    const box=r.closest(".abxs").querySelector(".rgx"), k=r.dataset.k;
-    if(box.classList.contains("show") && box.dataset.k===k){ box.classList.remove("show"); return; }
-    box.dataset.k=k; box.innerHTML=`<b>${k} – ${ABX_REG[k][0]}:</b> ${ABX_REG[k][1]}`; box.classList.add("show");
+    const b=ev.target.closest(".rx .sb"); if(!b) return;
+    const d=document.getElementById("sub-"+b.dataset.s); if(!d) return;
+    const grp=d.closest("[data-abxg]"); if(grp) grp.style.display="";
+    d.open=true; d.scrollIntoView({behavior:"smooth",block:"center"});
   });
 })();
 
-// Bausteine (Regime) – einmal erklärt, auf den Karten nur als Kürzel
-const ABX_REG = {
-  A:["Ambulant erworben, lokal","Cefuroxim, Cefotaxim oder Ceftriaxon (alternativ Ciprofloxacin), jeweils plus Metronidazol; oder Ampicillin/Sulbactam"],
-  B:["Ambulant erworben, schwer oder diffus","Piperacillin/Tazobactam oder Ertapenem; Alternativen: Moxifloxacin, Tigecyclin, Ceftriaxon oder Cefepim plus Metronidazol"],
-  C:["Nosokomial, postoperativ","Imipenem, Meropenem, Ertapenem oder Tigecyclin; tertiär oder im Schock ggf. plus Pseudomonas-wirksame Substanz, bei Bedarf Linezolid"],
-  D:["ESBL-Risiko","Ceftolozan/Tazobactam oder Ceftazidim/Avibactam, jeweils plus Metronidazol"],
-  P:["Gut pankreasgängig","Carbapeneme, Chinolone (Ciprofloxacin, Moxifloxacin), Piperacillin/Tazobactam, Tigecyclin; Aminoglykoside dringen schlecht ein"],
-  F:["Candida","Instabil oder Azol-vorbehandelt: Echinocandin; stabil und empfindlich: Fluconazol; mindestens 14 Tage; keine Routine-Prophylaxe"]
+/* ---------- Substanzen: Erwachsene, normale Nieren- und Leberfunktion ---------- */
+const SUB = {
+  ampsulb:{n:"Ampicillin/Sulbactam",st:"3 g (2 g + 1 g) 3× tgl. i.v.",hi:"3 g 4× tgl. i.v.",ni:"ja",hw:"Hohe E.-coli-Resistenzraten möglich: lokale Resistenzlage beachten."},
+  amoxclav:{n:"Amoxicillin/Clavulansäure",st:"p.o.: 500/125 mg 3× tgl.; i.v.: 1,2 g (1 g + 0,2 g) 3× tgl.",hi:"p.o.: 875/125 mg 3× tgl.; i.v.: 2,2 g 3× tgl.",ni:"ja",hw:"Gute Oralisierungsoption bei Mischinfektion."},
+  piptaz:{n:"Piperacillin/Tazobactam",st:"4,5 g (4 g + 0,5 g) 4× tgl. i.v. über 30 min oder 3× tgl. über 4 h",hi:"4,5 g 4× tgl. i.v. über 3 h",ni:"ja",hw:"EUCAST: 4,5 g 3× tgl. (30 min) reicht bei manchen Infektionen wie intraabdominellen Infektionen. Verlängerte Infusion bei schwer Kranken."},
+  cefuroxim:{n:"Cefuroxim",st:"i.v.: 0,75 g 3× tgl.",hi:"i.v.: 1,5 g 3× tgl.; p.o.: 500 mg 2× tgl.",ni:"ja",hw:"Bei intraabdomineller Infektion die höhere Dosis 1,5 g 3× tgl., immer mit Metronidazol. Orale Form schlecht bioverfügbar."},
+  ceftriaxon:{n:"Ceftriaxon",st:"2 g 1× tgl. i.v.",hi:"2 g 2× tgl. oder 4 g 1× tgl. i.v.",ni:"nein",hw:"Erfasst keine Anaerobier: mit Metronidazol kombinieren. Keine Enterokokkenwirkung."},
+  ctz:{n:"Ceftolozan/Tazobactam",st:"1,5 g (1 g + 0,5 g) 3× tgl. i.v. über 1 h",hi:"–",ni:"ja",hw:"Reserve bei ESBL/Pseudomonas; immer mit Metronidazol. Rücksprache Infektiologie/ABS."},
+  cza:{n:"Ceftazidim/Avibactam",st:"2,5 g (2 g + 0,5 g) 3× tgl. i.v. über 2 h",hi:"–",ni:"ja",hw:"Reserve bei ESBL/Carbapenemase; immer mit Metronidazol. Rücksprache Infektiologie/ABS."},
+  ertapenem:{n:"Ertapenem",st:"1 g 1× tgl. i.v. über 30 min",hi:"–",ni:"ja",hw:"Nicht Pseudomonas- und nicht Enterokokken-wirksam; geeignet bei ESBL-Risiko ambulant erworben."},
+  meropenem:{n:"Meropenem",st:"1 g 3× tgl. i.v. über 30 min",hi:"2 g 3× tgl. i.v. über 3 h",ni:"ja",hw:"Pseudomonas-wirksam; Reserve für nosokomiale Infektionen und Schock."},
+  imipenem:{n:"Imipenem/Cilastatin",st:"500 mg 4× tgl. i.v. über 30 min",hi:"1 g 4× tgl. i.v.",ni:"ja",hw:"Senkt die Krampfschwelle, besonders bei Niereninsuffizienz."},
+  cipro:{n:"Ciprofloxacin",st:"i.v.: 400 mg 2× tgl.; p.o.: 500 mg 2× tgl.",hi:"i.v.: 400 mg 3× tgl.; p.o.: 750 mg 2× tgl.",ni:"ja",hw:"Ohne Anaerobierwirkung: mit Metronidazol. Fluorchinolone nur, wenn andere Mittel ungeeignet sind (Sehnen, Aorta, QT; Rote-Hand-Brief)."},
+  levo:{n:"Levofloxacin",st:"500 mg 1× tgl. i.v./p.o.",hi:"500 mg 2× tgl.",ni:"ja",hw:"Fluorchinolon-Warnhinweise wie Ciprofloxacin."},
+  moxi:{n:"Moxifloxacin",st:"400 mg 1× tgl. i.v./p.o.",hi:"–",ni:"nein",hw:"Erfasst Anaerobier, daher allein möglich. QT-Verlängerung; Fluorchinolon-Warnhinweise."},
+  metro:{n:"Metronidazol",st:"i.v.: 500 mg 3× tgl. (Fachinformation); p.o.: 400 mg 3× tgl.",hi:"je nach Indikation",ni:"nein",hw:"Bei schwerer Leberinsuffizienz reduzieren. Kein Alkohol. Oral nahezu vollständig bioverfügbar."},
+  tige:{n:"Tigecyclin",st:"100 mg Startdosis, dann 50 mg 2× tgl. i.v.",hi:"–",ni:"nein",hw:"Nicht Pseudomonas-wirksam; Reserve, z. B. bei schwerer Betalaktam-Allergie. Übelkeit häufig."},
+  linezolid:{n:"Linezolid",st:"600 mg 2× tgl. i.v./p.o.",hi:"–",ni:"nein",hw:"Gegen MRSA und VRE. Blutbild kontrollieren (Thrombopenie bei längerer Gabe), Serotonin-Syndrom."},
+  vanco:{n:"Vancomycin",st:"1 g 2× tgl. i.v. (oder 500 mg 4× tgl.)",hi:"–",ni:"ja",hw:"Spiegelkontrolle (TDM) erforderlich."},
+  caspo:{n:"Caspofungin",st:"70 mg an Tag 1, dann 50 mg 1× tgl. i.v.",hi:"über 80 kg: 70 mg 1× tgl.",ni:"nein",hw:"Bei mittelschwerer Leberinsuffizienz Erhaltung 35 mg."},
+  anidula:{n:"Anidulafungin",st:"200 mg an Tag 1, dann 100 mg 1× tgl. i.v.",hi:"–",ni:"nein",hw:"Keine Anpassung an Nieren- oder Leberfunktion nötig."},
+  mica:{n:"Micafungin",st:"100 mg 1× tgl. i.v. (keine Startdosis)",hi:"–",ni:"nein",hw:""},
+  fluco:{n:"Fluconazol",st:"800 mg an Tag 1, dann 400 mg 1× tgl. i.v./p.o.",hi:"–",ni:"ja",hw:"Nur bei stabilem Patienten und Azol-empfindlichem Stamm (nicht C. krusei; C. glabrata oft vermindert empfindlich)."},
+  pylera:{n:"Pylera (Bismut, Metronidazol, Tetracyclin)",st:"3 Kapseln 4× tgl. p.o. (nach den Mahlzeiten und vor dem Schlafen), 10 Tage",hi:"–",ni:"–",hw:"Immer zusammen mit Omeprazol 20 mg 2× tgl. p.o. (Fachinformation). Kein Alkohol."},
+  omep:{n:"Omeprazol",st:"20 mg 2× tgl. p.o. (zur Eradikation)",hi:"–",ni:"nein",hw:"Zusammen mit Pylera."}
 };
-const rg = k => `<span class="rg rg-${k}" title="${ABX_REG[k][0]}">${k}</span>`;
-const NEED = {nein:"keine AB",kann:"AB optional",ja:"Antibiotika",breit:"breit, sofort"};
 
-// Pro Erkrankung: [Gruppe, Name, Kapitel-Link [typ,id] oder null, Situationen]
-// Situation: [Situation, Bedarf, Bausteine, Text, Dauer, Quelle]
+// Verordnungszeile: [Substanz, Dosis, Intervall, Weg ("iv","po","ivpo"), Notiz]
+const RT = {iv:"i.v.",po:"p.o.",ivpo:"i.v./p.o."};
+const rx = ([s,d,f,r,nt]) => `<div class="rx"><button class="sb" data-s="${s}">${SUB[s].n}</button><span class="rt rt-${r}">${RT[r]}</span><span class="ds"><b>${d}</b> · ${f}</span>${nt?`<span class="nt">${nt}</span>`:""}</div>`;
+const opt = o => `<div class="rxo">${o.map(rx).join(`<div class="rxplus">+</div>`)}</div>`;
+const opts = (label,cls,list) => list && list.length ? `<div class="rxl ${cls}">${label}</div>${list.map(opt).join(`<div class="rxor">oder</div>`)}` : "";
+
+const R = {
+  ceftriMetro:[["ceftriaxon","2 g","1× tgl.","iv"],["metro","500 mg","3× tgl.","iv"]],
+  cefuMetro:[["cefuroxim","1,5 g","3× tgl.","iv"],["metro","500 mg","3× tgl.","iv"]],
+  ampsulb:[["ampsulb","3 g","3× tgl.","iv"]],
+  piptaz3:[["piptaz","4,5 g","3× tgl.","iv","bei schwer Kranken 4× tgl. oder verlängerte Infusion"]],
+  piptaz4:[["piptaz","4,5 g","4× tgl.","iv","verlängerte Infusion (3–4 h) möglich"]],
+  erta:[["ertapenem","1 g","1× tgl.","iv"]],
+  mero:[["meropenem","1 g","3× tgl.","iv","im septischen Schock 2 g 3× tgl. über 3 h"]],
+  imi:[["imipenem","500 mg","4× tgl.","iv"]],
+  ciproMetroIV:[["cipro","400 mg","2× tgl.","iv"],["metro","500 mg","3× tgl.","iv"]],
+  moxi:[["moxi","400 mg","1× tgl.","ivpo"]],
+  tige:[["tige","100 mg, dann 50 mg","2× tgl. (Start einmalig 100 mg)","iv","nicht Pseudomonas-wirksam"]],
+  ctzMetro:[["ctz","1,5 g","3× tgl. über 1 h","iv"],["metro","500 mg","3× tgl.","iv"]],
+  czaMetro:[["cza","2,5 g","3× tgl. über 2 h","iv"],["metro","500 mg","3× tgl.","iv"]],
+  amoxclavPO:[["amoxclav","875/125 mg","3× tgl.","po"]],
+  ciproMetroPO:[["cipro","500 mg","2× tgl.","po"],["metro","400 mg","3× tgl.","po"]],
+  moxiPO:[["moxi","400 mg","1× tgl.","po"]]
+};
+
+// Erkrankungen: [Gruppe, Name, Kapitel-Link, Situationen]
 const ABX_DIS = [
   ["Appendix","Akute Appendizitis",["k","appendizitis"],[
-    ["Unkompliziert, mit OP","ja",["A"],"Sofort nach Diagnose beginnen.","einmalig perioperativ","S1 Appendizitis"],
-    ["Unkompliziert, konservativ","ja",["A"],"Antibiotika allein möglich, OP aber wirksamer. Nicht bei Appendikolith.","nach Hausstandard","S1 Appendizitis"],
-    ["Perforation, Abszess, Peritonitis","ja",["A","B"],"Nach der OP fortsetzen; Abszess: Antibiotika plus Drainage.","etwa 3–5 Tage","S1 Appendizitis, PEG"]]],
+    {s:"Unkompliziert, Appendektomie",need:"ja",txt:"Einmalgabe 30–60 min vor dem Schnitt; nach der OP nicht fortführen.",
+     first:[[["cefuroxim","1,5 g","einmalig","iv"],["metro","500 mg","einmalig","iv"]]],
+     allergy:[[["cipro","400 mg","einmalig","iv"],["metro","500 mg","einmalig","iv"]]],
+     dauer:"einmalig",q:"S1 Appendizitis, PAP"},
+    {s:"Unkompliziert, konservativ (Studien-Schema)",need:"ja",txt:"Nur nach Aufklärung und ohne Appendikolith; Rückfallrisiko etwa ein Drittel. Schema der APPAC-Studie.",
+     first:[R.erta],
+     oral:[[["levo","500 mg","1× tgl.","po"],["metro","500 mg","3× tgl.","po"]]],
+     dauer:"3 Tage i.v., dann 7 Tage p.o.",q:"Studie: APPAC (JAMA 2015)"},
+    {s:"Perforation, Abszess, Peritonitis",need:"ja",txt:"Nach der OP fortsetzen; Abszess: Antibiotika plus Drainage.",
+     first:[R.ceftriMetro,R.ampsulb,R.piptaz3],
+     allergy:[R.ciproMetroIV,R.moxi],
+     oral:[R.amoxclavPO,R.ciproMetroPO],
+     dauer:"etwa 3–5 Tage nach Sanierung",q:"S1 Appendizitis, PEG"}]],
   ["Galle","Akute Cholezystitis",["k","cholezystolithiasis"],[
-    ["Unkompliziert","kann",[],"Kein sicherer Beleg für Antibiotika; frühe Cholezystektomie.","nach OP beenden (TG18: Grad I/II binnen 24 h)","S3 Galle, TG18"],
-    ["Mit Sepsis, Abszess oder Perforation","ja",["A","B"],"Sofort beginnen (A).","4–7 Tage nach Sanierung","S3 Galle, TG18"]]],
+    {s:"Unkompliziert (Grad I/II), frühe Cholezystektomie",need:"kann",txt:"Kein sicherer Nutzen; wenn gegeben, nach der OP beenden.",
+     first:[R.ceftriMetro,R.ampsulb],
+     allergy:[R.ciproMetroIV],
+     dauer:"bis 24 h nach OP",q:"S3 Galle, TG18"},
+    {s:"Mit Sepsis, Abszess, Perforation (Grad III)",need:"breit",txt:"Sofort beginnen (A); Fokussanierung durch OP oder Drainage.",
+     first:[R.piptaz4,R.ceftriMetro],
+     allergy:[R.ciproMetroIV,R.moxi],
+     oral:[R.amoxclavPO,R.ciproMetroPO],
+     dauer:"4–7 Tage nach Sanierung",q:"S3 Galle, TG18"}]],
   ["Galle","Akute Cholangitis und ERC",["k","choledocholithiasis"],[
-    ["Akute Cholangitis","ja",["A","B"],"Sofort; ERC mit Papillotomie innerhalb von 24 h, im Schock sofort drainieren.","4–7 Tage nach Drainage","S3 Galle, TG18"],
-    ["Elektive ERC","nein",[],"Keine Prophylaxe (A); Antibiotika nur bei unvollständiger Gangsanierung.","","S3 Galle"]]],
+    {s:"Akute Cholangitis",need:"ja",txt:"Sofort beginnen; ERC mit Papillotomie innerhalb von 24 h, im Schock sofort drainieren. Metronidazol vor allem bei biliodigestiver Anastomose.",
+     first:[R.ceftriMetro,R.piptaz3],
+     allergy:[R.ciproMetroIV],
+     oral:[R.amoxclavPO,R.ciproMetroPO],
+     dauer:"4–7 Tage nach Drainage",q:"S3 Galle, TG18"},
+    {s:"Elektive ERC",need:"nein",txt:"Keine Prophylaxe (A); Antibiotika nur bei unvollständiger Gangsanierung, dann wie Cholangitis.",dauer:"",q:"S3 Galle"}]],
   ["Kolon","Divertikulitis",["k","divertikulitis"],[
-    ["CDD 1b ohne Risikofaktoren","kann",[],"Antibiotika können bei engmaschiger Kontrolle entfallen (0).","","S3 Divertikel"],
-    ["CDD 1b mit Risikofaktoren","ja",["A"],"Immunsuppression, schwere Begleiterkrankung, deutliche Entzündung: eher stationär.","nach Verlauf","S3 Divertikel"],
-    ["CDD 2a/2b (Abszess)","ja",["A"],"Antibiotika (B); ab etwa 3 cm Drainage erwägen.","nach Verlauf","S3 Divertikel"],
-    ["CDD 2c (Perforation, Peritonitis)","breit",["B"],"Notfall-OP innerhalb von 6 h plus Antibiotika.","nach PEG-Stufe","S3 Divertikel, PEG"]]],
+    {s:"CDD 1b ohne Risikofaktoren",need:"kann",txt:"Antibiotika können bei engmaschiger Kontrolle entfallen (0).",dauer:"",q:"S3 Divertikel"},
+    {s:"CDD 1b mit Risikofaktoren",need:"ja",txt:"Immunsuppression, schwere Begleiterkrankung, deutliche Entzündung. Ambulant oral möglich, sonst stationär i.v.",
+     first:[R.amoxclavPO,R.ciproMetroPO,R.ceftriMetro],
+     allergy:[R.ciproMetroPO,R.moxiPO],
+     dauer:"nach klinischem Verlauf",q:"S3 Divertikel"},
+    {s:"CDD 2a/2b (Abszess)",need:"ja",txt:"Stationär i.v. (B); ab etwa 3 cm Drainage erwägen. Nach Besserung auf oral umstellen.",
+     first:[R.ceftriMetro,R.ampsulb],
+     allergy:[R.ciproMetroIV,R.moxi],
+     oral:[R.amoxclavPO,R.ciproMetroPO],
+     dauer:"nach Verlauf und Drainage",q:"S3 Divertikel"},
+    {s:"CDD 2c (Perforation, Peritonitis)",need:"breit",txt:"Notfall-OP innerhalb von 6 h plus Antibiotika.",
+     first:[R.piptaz4,R.erta],
+     allergy:[R.moxi,R.tige],
+     dauer:"nach PEG-Stufe (meist 3–5 Tage)",q:"S3 Divertikel, PEG"}]],
   ["Notfall","Sekundäre Peritonitis",["k","peritonitis"],[
-    ["Ambulant erworben","ja",["A","B"],"Lokal Baustein A, schwer oder diffus Baustein B. Enterokokken nur bei bekannter Kolonisation.","1–5 Tage (PEG-Stufe)","PEG"],
-    ["Tertiär oder septischer Schock","breit",["C","D","F"],"Ohne Ansprechen nach 7–10 Tagen absetzen und neu Proben gewinnen.","7–10 Tage","PEG"]]],
+    {s:"Ambulant erworben, lokal",need:"ja",txt:"Enterokokken nur bei bekannter Kolonisation gezielt abdecken.",
+     first:[R.ceftriMetro,R.cefuMetro,R.ampsulb],
+     allergy:[R.ciproMetroIV],
+     oral:[R.amoxclavPO,R.ciproMetroPO],
+     dauer:"1–3 Tage nach Sanierung",q:"PEG"},
+    {s:"Ambulant erworben, schwer oder diffus",need:"breit",txt:"Diffuse Peritonitis, Sepsis oder Risikofaktoren.",
+     first:[R.piptaz4,R.erta],
+     allergy:[R.moxi,R.tige],
+     oral:[R.amoxclavPO,R.moxiPO],
+     dauer:"5 Tage nach Sanierung",q:"PEG"},
+    {s:"Tertiär oder septischer Schock",need:"breit",txt:"Ohne Ansprechen nach 7–10 Tagen absetzen und neu Proben gewinnen. Bei MRSA- oder VRE-Risiko Linezolid dazu.",
+     first:[R.mero,R.imi],
+     allergy:[[["tige","100 mg, dann 50 mg","2× tgl.","iv","Pseudomonas nicht erfasst: Rücksprache Infektiologie"]]],
+     dauer:"7–10 Tage",q:"PEG"}]],
   ["Notfall","Ulkusperforation",["notfall","perforation"],[
-    ["Perforiertes Ulkus","breit",["B","F"],"Breit und früh, Kulturen auf Bakterien und Pilze; Antimykotika nur bei hohem Risiko.","3–5 Tage","WSES 2020"]]],
+    {s:"Perforiertes Ulkus",need:"breit",txt:"Breit und früh, Kulturen auf Bakterien und Pilze. Antimykotikum nur bei hohem Risiko (siehe Pilze).",
+     first:[R.piptaz3,R.ceftriMetro],
+     allergy:[R.moxi,R.ciproMetroIV],
+     dauer:"3–5 Tage",q:"WSES 2020"},
+    {s:"Danach: H. pylori positiv",need:"ja",txt:"Eradikation oral nach Kostaufbau; Erfolgskontrolle frühestens 4 Wochen nach Antibiotika und 2 Wochen nach PPI.",
+     first:[[["pylera","3 Kapseln","4× tgl.","po"],["omep","20 mg","2× tgl.","po"]]],
+     dauer:"10 Tage",q:"S2k H. pylori (8.4), Fachinformation"}]],
   ["Notfall","Anastomoseninsuffizienz",["notfall","insuffizienz"],[
-    ["Postoperative Peritonitis","breit",["C","D"],"Nosokomial: Baustein C; bei ESBL-Risiko Baustein D.","7–10 Tage","PEG"]]],
+    {s:"Postoperative Peritonitis (nosokomial)",need:"breit",txt:"Relaparotomie oder Drainage; Kulturen abnehmen.",
+     first:[R.mero,R.imi,R.erta],
+     allergy:[R.tige],
+     dauer:"7–10 Tage",q:"PEG"},
+    {s:"ESBL-Nachweis oder hohes Risiko",need:"breit",txt:"Nach Rücksprache mit Infektiologie/ABS-Team.",
+     first:[R.ctzMetro,R.czaMetro],
+     dauer:"7–10 Tage",q:"PEG"}]],
   ["Notfall","Akute Mesenterialischämie",["notfall","mesenterialischaemie"],[
-    ["Akute Mesenterialischämie","ja",[],"Antibiotika (Klasse I) plus Heparin; Revaskularisation vor Resektion.","nach Verlauf","ESVS"]]],
-  ["Notfall","Varizenblutung",["notfall","ogib"],[
-    ["Ösophagus- oder Fundusvarizen","ja",[],"Antibiotika vor der Endoskopie, zusammen mit vasoaktiver Substanz.","3–7 Tage","S2k GI-Blutung"]]],
+    {s:"Akute Mesenterialischämie",need:"ja",txt:"Antibiotika (Klasse I) plus Heparin; Revaskularisation vor Resektion. Auswahl wie bei schwerer ambulant erworbener Infektion.",
+     first:[R.piptaz3],
+     allergy:[R.moxi],
+     dauer:"nach Verlauf",q:"ESVS, Auswahl analog PEG"}]],
+  ["Notfall","Varizenblutung bei Leberzirrhose",["notfall","ogib"],[
+    {s:"Ösophagus- oder Fundusvarizen",need:"ja",txt:"Antibiotika vor der Endoskopie, zusammen mit vasoaktiver Substanz.",
+     first:[[["ceftriaxon","1 g","1× tgl.","iv","bei Varizenblutung niedrigere Dosis als bei Peritonitis"]]],
+     allergy:[[["cipro","400 mg","2× tgl.","iv","lokale Resistenzlage beachten"]]],
+     dauer:"höchstens 7 Tage",q:"ESGE 2022 (stark), S2k GI-Blutung"}]],
   ["Pankreas","Akute Pankreatitis",["k","pankreatitis-akut"],[
-    ["Ohne Infektion (auch nekrotisierend)","nein",[],"Keine Prophylaxe.","","S3 Pankreatitis"],
-    ["Infizierte Nekrose, Cholangitis, Abszess","ja",["P"],"Erst bei Verdacht auf Infektion; Step-up mit Drainage.","nach Verlauf","PEG, S3 Pankreatitis"]]],
+    {s:"Ohne Infektion (auch nekrotisierend)",need:"nein",txt:"Keine Prophylaxe.",dauer:"",q:"S3 Pankreatitis"},
+    {s:"Infizierte Nekrose, Abszess, Cholangitis",need:"ja",txt:"Erst bei Verdacht auf Infektion; gut pankreasgängige Substanzen; Step-up mit Drainage.",
+     first:[R.mero,R.piptaz3,R.imi],
+     allergy:[R.moxi,R.tige],
+     oral:[R.moxiPO,R.ciproMetroPO],
+     dauer:"nach Verlauf und Intervention",q:"PEG, S3 Pankreatitis"}]],
   ["Prokto","Analabszess",["k","fistel"],[
-    ["Nach Drainage","nein",[],"Keine Routine-Antibiotika. Ausnahmen: Immunsuppression, ausgedehnte Weichteilinfektion, systemische Zeichen.","","S3 Analabszess"]]],
+    {s:"Nach ausreichender Drainage",need:"nein",txt:"Keine Routine-Antibiotika.",dauer:"",q:"S3 Analabszess"},
+    {s:"Ausnahmen: Immunsuppression, Weichteilinfektion, systemische Zeichen",need:"ja",txt:"Die Leitlinie nennt keine Substanzen; Auswahl nach Hausstandard.",
+     first:[R.ampsulb,R.amoxclavPO],
+     allergy:[R.ciproMetroPO],
+     dauer:"nach Verlauf",q:"S3 Analabszess, Auswahl analog"}]],
   ["Prokto","Hämorrhoiden-OP",["k","haemorrhoiden"],[
-    ["Operation","nein",[],"Keine routinemäßige Prophylaxe (A), kein Routine-Metronidazol.","","S3 Hämorrhoiden"]]]
+    {s:"Operation",need:"nein",txt:"Keine routinemäßige Prophylaxe (A), kein Routine-Metronidazol.",dauer:"",q:"S3 Hämorrhoiden"}]],
+  ["Pilze","Intraabdominelle Candida-Infektion",null,[
+    {s:"Instabil oder Azol-Vorbehandlung",need:"breit",txt:"Echinocandin; nach Stabilisierung und bei empfindlichem Stamm auf Fluconazol umstellen.",
+     first:[[["caspo","70 mg, dann 50 mg","1× tgl.","iv"]],[["anidula","200 mg, dann 100 mg","1× tgl.","iv"]],[["mica","100 mg","1× tgl.","iv"]]],
+     oral:[[["fluco","400 mg","1× tgl.","po","nur bei empfindlichem Stamm"]]],
+     dauer:"mindestens 14 Tage",q:"PEG, S1 Candida"},
+    {s:"Stabil, Azol-empfindlicher Stamm",need:"ja",txt:"Keine routinemäßige Fluconazol-Prophylaxe bei Peritonitis.",
+     first:[[["fluco","800 mg, dann 400 mg","1× tgl.","ivpo"]]],
+     dauer:"mindestens 14 Tage",q:"PEG, S1 Candida"}]]
 ];
-const ABX_GROUPS = [["Appendix","Appendix"],["Galle","Galle"],["Kolon","Kolon"],["Notfall","Peritonitis & Notfälle"],["Pankreas","Pankreas"],["Prokto","Prokto"]];
+const ABX_GROUPS = [["Appendix","Appendix"],["Galle","Galle"],["Kolon","Kolon"],["Notfall","Peritonitis & Notfälle"],["Pankreas","Pankreas"],["Prokto","Prokto"],["Pilze","Pilze"]];
+const NEED = {nein:"keine AB",kann:"AB optional",ja:"Antibiotika",breit:"breit, sofort"};
 const NEED_ORDER = ["nein","kann","ja","breit"];
-const needRange = items => { const n=[...new Set(items.map(i=>i[1]))].sort((a,b)=>NEED_ORDER.indexOf(a)-NEED_ORDER.indexOf(b));
-  return n.length===1 ? `<span class="need need-${n[0]}">${NEED[n[0]]}</span>` : `<span class="need need-${n[0]}">${NEED[n[0]]}</span><span class="need need-${n[n.length-1]}">${NEED[n[n.length-1]]}</span>`; };
+const needRange = items => { const n=[...new Set(items.map(i=>i.need))].sort((a,b)=>NEED_ORDER.indexOf(a)-NEED_ORDER.indexOf(b));
+  return [n[0], n[n.length-1]].filter((x,i,a)=>a.indexOf(x)===i).map(k=>`<span class="need need-${k}">${NEED[k]}</span>`).join(""); };
 
-const abxSit = ([sit,need,regs,txt,dau,q]) => `<div class="abxs">
-  <div class="top"><div class="sit">${sit}</div><span class="need need-${need}">${NEED[need]}</span></div>
-  <div class="what">${txt}</div>
-  <div class="meta">${regs.map(k=>`<button class="rg rg-${k}" data-k="${k}" aria-label="Baustein ${k}: ${ABX_REG[k][0]}">${k}</button>`).join("")}${dau?`<span class="dau">Dauer: ${dau}</span>`:""}<span class="abxq">${q}</span></div>
-  <div class="rgx"></div></div>`;
+const abxSit = x => `<div class="abxs">
+  <div class="top"><div class="sit">${x.s}</div><span class="need need-${x.need}">${NEED[x.need]}</span></div>
+  <div class="what">${x.txt}</div>
+  ${opts("Erste Wahl","l1",x.first)}${opts("Bei Penicillinallergie","l2",x.allergy)}${opts("Umstellung auf oral","l3",x.oral)}
+  <div class="abxmeta">${x.dauer?`<span class="dau">Dauer: ${x.dauer}</span>`:""}<span class="abxq">${x.q}</span></div></div>`;
 const abxDis = ([g,name,ln,items]) => `<details class="abxd">
   <summary><span class="nm">${name}</span><span class="nd">${needRange(items)}</span><span class="chev">›</span></summary>
-  <div class="bd">${items.map(abxSit).join("")}${ln?`<a class="abxln" href="#/${ln[0]}/${ln[1]}">Zum Kapitel ${name} ›</a>`:""}</div></details>`;
+  <div class="bd">${items.map(abxSit).join("")}${ln?`<a class="abxln" href="#/${ln[0]}/${ln[1]}">Zum Kapitel ›</a>`:""}</div></details>`;
+const subCard = ([k,v]) => `<details class="abxd subd" id="sub-${k}"><summary><span class="nm">${v.n}</span><span class="chev">›</span></summary>
+  <div class="bd"><div class="kv"><b>Standard</b><span>${v.st}</span><b>Hoch</b><span>${v.hi}</span><b>Niere</b><span>${v.ni==="ja"?"Anpassung nötig (dosing.de)":v.ni==="nein"?"keine Anpassung":"–"}</span></div>${v.hw?`<p>${v.hw}</p>`:""}</div></details>`;
 
 fill("periop","abx-therapie",{
-  syn:["Antibiotika","Antibiose","kalkulierte Therapie","Peritonitis","Cholangitis","Metronidazol","Piperacillin/Tazobactam","Ceftriaxon","Ertapenem","Meropenem","ESBL","Candida","Therapiedauer"],
+  syn:["Antibiotika","Antibiose","kalkulierte Therapie","Dosierung","Peritonitis","Cholangitis","Divertikulitis","Metronidazol","Piperacillin/Tazobactam","Ceftriaxon","Cefuroxim","Ampicillin/Sulbactam","Ertapenem","Meropenem","Ciprofloxacin","Moxifloxacin","Tigecyclin","ESBL","Candida","Caspofungin","Fluconazol","Penicillinallergie","Oralisierung"],
   labels:{inhalt:"Nach Erkrankung"},
   s:{
     kurz:`<ul>
-      <li><b>Fokussanierung zuerst</b>, Antibiotika früh (bei Sepsis sofort), vorher Kulturen.</li>
+      <li><b>Fokussanierung zuerst</b>, Antibiotika früh (bei Sepsis innerhalb 1 h), vorher Blutkulturen und Abstriche.</li>
+      <li><b>Dosen</b> gelten für Erwachsene mit normaler Nieren- und Leberfunktion. Bei Niereninsuffizienz anpassen (dosing.de).</li>
       <li><b>Kurz behandeln</b> nach erfolgreicher Sanierung (PEG): lokal ohne Risiko <b>1 Tag</b> · lokale Peritonitis <b>3 Tage</b> · ausgedehnt/Risiko <b>5 Tage</b> · nosokomial/Schock <b>7–10 Tage</b>.</li>
-      <li><b>Deeskalieren</b>, sobald die Kultur da ist. Dosis nach Fachinformation und Nierenfunktion.</li>
+      <li><b>Oralisieren</b>, wenn kreislaufstabil, fieberfrei, Darm funktioniert und Kost vertragen wird. <b>Deeskalieren</b>, sobald die Kultur da ist.</li>
     </ul>`,
-    inhalt:`<div class="abxf"><button class="on" data-g="alle">Alle</button>${ABX_GROUPS.map(([g,n])=>`<button data-g="${g}">${n}</button>`).join("")}</div><p class="abxhint">Erkrankung antippen zum Aufklappen. Tipp auf ein Kürzel (A, B, C …) zeigt die Präparate.</p>`+
+    inhalt:`<div class="abxf"><button class="on" data-g="alle">Alle</button>${ABX_GROUPS.map(([g,n])=>`<button data-g="${g}">${n}</button>`).join("")}</div>
+      <p class="abxhint">Erkrankung antippen zum Aufklappen. Substanzname antippen öffnet den Steckbrief.</p>`+
       ABX_GROUPS.map(([g,n])=>`<div data-abxg="${g}"><div class="abxg">${n}</div>${ABX_DIS.filter(r=>r[0]===g).map(abxDis).join("")}</div>`).join("")+
-      `<div class="abxg">Alle Bausteine</div><div class="abxreg">${Object.entries(ABX_REG).map(([k,[n,t]])=>`<div>${rg(k)}<span><b>${n}:</b> ${t}</span></div>`).join("")}</div>`+
-      `<p class="abxq" style="margin-top:4px;line-height:2">Legende: <span class="need need-nein">keine AB</span> <span class="need need-kann">AB optional</span> nur bei Risiko <span class="need need-ja">Antibiotika</span> <span class="need need-breit">breit, sofort</span></p>`+
+      `<div class="abxg">Penicillinallergie (DGAKI 2025)</div>
+      <div class="allg">
+        <div><b>Erst klären:</b> Über 90 % der angegebenen Allergien bestätigen sich im Test nicht.</div>
+        <div><b>Geringes Risiko</b> (leichter Ausschlag in der Kindheit oder über 5 Jahre her, keine Anaphylaxie): Betalaktam in voller Dosis unter Aufsicht.</div>
+        <div><b>Verzögerter Ausschlag:</b> Betalaktam mit anderer Seitenkette, z. B. Cefazolin oder Cephalosporin der 2. bis 5. Generation.</div>
+        <div><b>Urtikaria (Soforttyp):</b> Nicht-Betalaktam oder Cephalosporin mit anderer Seitenkette; zuerst ein Zehntel der Dosis, Notfallbereitschaft.</div>
+        <div><b>Anaphylaxie, DRESS, SJS/TEN:</b> keine Betalaktame; Carbapenem nur bei vitaler Indikation nach allergologischer Einschätzung.</div>
+        <div>Kreuzreaktion Penicillin zu Cephalosporin etwa 2 %, zu Carbapenem unter 1 %.</div>
+      </div>`+
+      `<div class="abxg">Substanzen (Steckbriefe)</div><div data-abxg="Substanzen">${Object.entries(SUB).map(subCard).join("")}</div>`+
       H.studie("STOP-IT (Sawyer RG et al., N Engl J Med 2015): Nach adäquater Fokussanierung waren etwa 4 Tage Antibiotika einer längeren Gabe nicht unterlegen.")+
-      H.unsicher("Präparate sind Beispiele aus den Leitlinien. Maßgeblich sind lokale Resistenzlage und Hausstandard (ABS-Team). Die PEG-Leitlinie von 2018 ist abgelaufen, eine Neufassung habe ich nicht gefunden. Die Dauerangaben der Tokyo Guidelines 2018 stammen aus Zusammenfassung und Sekundärquellen. Für Leberabszess und Netzinfektion gibt es keine deutsche Leitlinienempfehlung: Drainage und Therapie nach Kultur."),
+      H.unsicher("Die Dosierungen folgen EUCAST v16.0 und der Dosistabelle des Uniklinikums Würzburg, Metronidazol i. v. und Pylera der Fachinformation. EUCAST weist selbst darauf hin, dass seine Tabelle keine Dosierungsanleitung für die klinische Praxis ist. Die Substanzauswahl folgt der PEG-Leitlinie für intraabdominelle Infektionen (2018, abgelaufen). Für Galle, Divertikulitis, Analabszess und Mesenterialischämie nennt keine deutsche Leitlinie konkrete Präparate; die Auswahl ist dort analog zur PEG übertragen. Die Angaben zur Nierenanpassung sind nur eine Orientierung. Maßgeblich bleiben lokale Resistenzlage, Hausstandard (ABS-Team) und Fachinformation."),
     stimmt:H.stimmt("Antibiotika bis das CRP normal ist","stimmt nicht","Nach erfolgreicher Fokussanierung reicht meist eine kurze Therapie (PEG-Stufen 1–3: 1–5 Tage).")+
+      H.stimmt("Ceftriaxon allein reicht bei Peritonitis","stimmt nicht","Ceftriaxon und Cefuroxim erfassen keine Anaerobier: immer mit Metronidazol kombinieren.")+
+      H.stimmt("Penicillinallergie heißt: nie wieder Betalaktame","stimmt nicht","Über 90 % bestätigen sich nicht; je nach Reaktion sind Cephalosporine mit anderer Seitenkette oder Carbapeneme möglich.")+
       H.stimmt("Jede Pankreatitis braucht Antibiotika","stimmt nicht","Keine Prophylaxe; erst bei Verdacht auf Infektion.")+
-      H.stimmt("Nach Abszessspaltung immer Antibiotika","stimmt nicht","Nach ausreichender Drainage nicht routinemäßig.")+
-      H.stimmt("Bei Peritonitis immer Fluconazol dazu","stimmt nicht","Keine routinemäßige antimykotische Prophylaxe; Antimykotika nur bei Hochrisiko oder Nachweis."),
-    pruefung:`<ul><li>Kalkulierte Therapie bei ambulant erworbener sekundärer Peritonitis – und wie lange?</li><li>Was ändert sich bei postoperativer Peritonitis nach Anastomoseninsuffizienz?</li><li>Wann brauchen Cholezystitis, Divertikulitis und Pankreatitis Antibiotika – und wann nicht?</li><li>Welche Antimykotika wann bei intraabdomineller Candida-Infektion?</li></ul>`
+      H.stimmt("Bei Peritonitis immer Fluconazol dazu","stimmt nicht","Keine routinemäßige antimykotische Prophylaxe."),
+    pruefung:`<ul><li>Verordnen Sie die kalkulierte Therapie bei lokaler ambulant erworbener Peritonitis mit Dosis und Intervall – und wie lange?</li><li>Was geben Sie bei Anastomoseninsuffizienz mit Peritonitis, was bei ESBL-Risiko?</li><li>Wie gehen Sie mit einer angegebenen Penicillinallergie um?</li><li>Wann und womit stellen Sie auf oral um?</li></ul>`
   },
-  sources:[src("peg"), src("tg18"), src("appendizitis"), src("galle"), src("divertikel"), src("pankreatitis"), src("abszess"), src("haemorrhoiden"), src("wsesUlkus"), src("esvs"),
-    {t:"Studie: Sawyer RG et al. Trial of Short-Course Antimicrobial Therapy for Intraabdominal Infection (STOP-IT). N Engl J Med 2015;372:1996–2005",u:"https://pubmed.ncbi.nlm.nih.gov/25992746/"}],
+  sources:[src("peg"), src("eucast"), src("wuerzburg"), src("dosing"), src("dgaki"), src("fiMetro"), src("fiPylera"), src("candida"), src("esgeVarizen"), src("tg18"), src("appendizitis"), src("galle"), src("divertikel"), src("pankreatitis"), src("abszess"), src("haemorrhoiden"), src("wsesUlkus"), src("esvs"), src("ulkus"),
+    {t:"Studie: Sawyer RG et al. Trial of Short-Course Antimicrobial Therapy for Intraabdominal Infection (STOP-IT). N Engl J Med 2015;372:1996–2005",u:"https://pubmed.ncbi.nlm.nih.gov/25992746/"},
+    {t:"Studie: Salminen P et al. Antibiotic Therapy vs Appendectomy for Uncomplicated Acute Appendicitis (APPAC). JAMA 2015;313:2340–2348",u:"https://pubmed.ncbi.nlm.nih.gov/26080338/"}],
   links:[["periop","abx"],["k","peritonitis"],["notfall","insuffizienz"],["k","choledocholithiasis"],["k","divertikulitis"],["k","pankreatitis-akut"]],
   cards:[
-    {q:"Ambulant erworbene, lokale sekundäre Peritonitis – kalkulierte Antibiose (PEG)?",a:"Cefuroxim/Cefotaxim/Ceftriaxon (oder Ciprofloxacin) plus Metronidazol, oder Ampicillin/Sulbactam."},
-    {q:"Therapiedauer nach Fokussanierung – PEG-Stufen?",a:"1: 1 Tag; 2: 3 Tage; 3: 5 Tage; 4 (nosokomial/Schock): 7–10 Tage."},
-    {q:"Postoperative Peritonitis mit ESBL-Risiko?",a:"Ceftolozan/Tazobactam oder Ceftazidim/Avibactam plus Metronidazol; alternativ Carbapenem."},
-    {q:"Akute Cholangitis – Antibiotika wie lange?",a:"Sofort beginnen, ERC innerhalb 24 h; nach Drainage 4–7 Tage (TG18)."},
-    {q:"Infizierte Pankreasnekrose – gut pankreasgängige Antibiotika?",a:"Carbapeneme, Chinolone, Piperacillin/Tazobactam, Tigecyclin."},
-    {q:"Candida intraabdominell, instabil – Mittel der Wahl?",a:"Echinocandin; mindestens 14 Tage."}
+    {q:"Lokale ambulant erworbene Peritonitis – Verordnung?",a:"Ceftriaxon 2 g 1× tgl. i.v. + Metronidazol 500 mg 3× tgl. i.v. (oder Ampicillin/Sulbactam 3 g 3× tgl. i.v.); 1–3 Tage nach Sanierung."},
+    {q:"Schwere/diffuse Peritonitis – Verordnung?",a:"Piperacillin/Tazobactam 4,5 g 4× tgl. i.v. oder Ertapenem 1 g 1× tgl. i.v.; etwa 5 Tage."},
+    {q:"Anastomoseninsuffizienz mit Peritonitis – Verordnung?",a:"Meropenem 1 g 3× tgl. i.v. (Schock: 2 g 3× über 3 h); ESBL: Ceftolozan/Tazobactam 1,5 g 3× + Metronidazol; 7–10 Tage."},
+    {q:"Penicillinallergie bei Peritonitis – Alternative?",a:"Ciprofloxacin 400 mg 2× tgl. i.v. + Metronidazol 500 mg 3× tgl. i.v.; schwer: Moxifloxacin 400 mg 1× tgl. oder Tigecyclin 100 mg, dann 50 mg 2× tgl."},
+    {q:"Oralisierung nach intraabdomineller Infektion?",a:"Amoxicillin/Clavulansäure 875/125 mg 3× tgl. p.o. oder Ciprofloxacin 500 mg 2× + Metronidazol 400 mg 3× tgl. p.o."},
+    {q:"Varizenblutung – Antibiotikum?",a:"Ceftriaxon 1 g 1× tgl. i.v., höchstens 7 Tage (ESGE)."},
+    {q:"Candida intraabdominell, instabil – Verordnung?",a:"Caspofungin 70 mg Tag 1, dann 50 mg 1× tgl. i.v. (oder Anidulafungin 200/100 mg); mindestens 14 Tage."},
+    {q:"H.-pylori-Eradikation nach Ulkusperforation?",a:"Pylera 3 Kapseln 4× tgl. + Omeprazol 20 mg 2× tgl. p.o. für 10 Tage."}
   ],
   quiz:[
-    {q:"Patient nach Sigmaresektion, Tag 5: Anastomoseninsuffizienz mit Peritonitis, Relaparotomie. Welche kalkulierte Antibiose passt?",o:["Cefuroxim plus Metronidazol","Carbapenem (z. B. Meropenem)","Ampicillin/Sulbactam oral","Keine, nur Spülung"],c:1,e:"Nosokomiale postoperative Peritonitis: breit, z. B. Carbapenem; bei ESBL-Risiko Ceftolozan/Tazobactam oder Ceftazidim/Avibactam plus Metronidazol."},
-    {q:"Perforierte Appendizitis mit lokaler Peritonitis, Appendektomie erfolgreich. Antibiotika wie lange?",o:["Einmalig","Kurz, etwa 3–5 Tage","14 Tage","Bis Leukozyten normal"],c:1,e:"Nach adäquater Fokussanierung kurz (PEG-Stufen 2–3; STOP-IT etwa 4 Tage)."},
-    {q:"Welche Aussage zu Antibiotika bei akuter nekrotisierender Pankreatitis stimmt?",o:["Prophylaxe senkt die Sterblichkeit","Keine Prophylaxe, erst bei Verdacht auf Infektion","Immer Aminoglykoside","Immer Fluconazol"],c:1,e:"Keine prophylaktischen Antibiotika; bei Infektion gut pankreasgängige Substanzen."}
+    {q:"Patient nach Sigmaresektion, Tag 5: Anastomoseninsuffizienz mit Peritonitis, Relaparotomie. Welche kalkulierte Antibiose passt?",o:["Cefuroxim 1,5 g 3× tgl. + Metronidazol","Meropenem 1 g 3× tgl. i.v.","Amoxicillin/Clavulansäure 875/125 mg p.o.","Keine, nur Spülung"],c:1,e:"Nosokomiale postoperative Peritonitis: Carbapenem; bei ESBL-Risiko Ceftolozan/Tazobactam oder Ceftazidim/Avibactam plus Metronidazol."},
+    {q:"Welche Verordnung ist bei lokaler ambulant erworbener Peritonitis unvollständig?",o:["Ceftriaxon 2 g 1× tgl. allein","Ceftriaxon 2 g 1× + Metronidazol 500 mg 3× tgl.","Ampicillin/Sulbactam 3 g 3× tgl.","Ciprofloxacin 400 mg 2× + Metronidazol 500 mg 3× tgl."],c:0,e:"Ceftriaxon erfasst keine Anaerobier und braucht Metronidazol."},
+    {q:"Welche Metronidazol-Dosis i. v. nennt die Fachinformation für anaerobe Infektionen?",o:["250 mg 2× tgl.","500 mg alle 8 Stunden","1 g alle 6 Stunden","2 g einmalig"],c:1,e:"500 mg alle 8 Stunden, alternativ 1,5 g am ersten Tag und danach 1 g täglich."},
+    {q:"Welches Antibiotikum gibt man bei Varizenblutung und Leberzirrhose?",o:["Meropenem 1 g 3× tgl.","Ceftriaxon 1 g 1× tgl. i.v., höchstens 7 Tage","Vancomycin 1 g 2× tgl.","Keines"],c:1,e:"ESGE: Ceftriaxon 1 g/Tag bis zu 7 Tage (starke Empfehlung)."},
+    {q:"Patientin mit Ausschlag auf Amoxicillin vor 20 Jahren. Was ist laut DGAKI möglich?",o:["Nie wieder Betalaktame","Betalaktam mit anderer Seitenkette, z. B. Cephalosporin, unter Aufsicht","Nur Vancomycin","Nur Tigecyclin"],c:1,e:"Bei verzögertem Ausschlag: Betalaktam mit anderer Seitenkette unter Aufsicht."}
   ]
 });
 
-// Verweis aus den Krankheitskapiteln auf den Guide
 [["k","appendizitis"],["k","cholezystolithiasis"],["k","choledocholithiasis"],["k","divertikulitis"],["k","peritonitis"],["k","pankreatitis-akut"],["k","fistel"],
- ["notfall","perforation"],["notfall","insuffizienz"],["notfall","akutes-abdomen"],["notfall","mesenterialischaemie"],["op","appendektomie"],["periop","abx"]]
+ ["notfall","perforation"],["notfall","insuffizienz"],["notfall","akutes-abdomen"],["notfall","mesenterialischaemie"],["notfall","ogib"],["op","appendektomie"],["periop","abx"]]
 .forEach(([t,id])=>{
   const e=({k:KRANKHEITEN,notfall:NOTFAELLE,op:OPS,periop:PERIOP})[t].find(x=>x.id===id);
   if(!e) throw new Error("ABX-Link: "+t+"/"+id);

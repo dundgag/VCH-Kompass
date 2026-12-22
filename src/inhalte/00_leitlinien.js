@@ -124,6 +124,23 @@ const LL = {
     hinweis:"Laut AWMF abgelaufen; Stand Dezember 2026 keine Neufassung gefunden. Resistenzlage und Hausstandard gehen vor."},
   tg18: {t:"Gomi H et al.: Tokyo Guidelines 2018: antimicrobial therapy for acute cholangitis and cholecystitis. J Hepatobiliary Pancreat Sci 2018;25:3–16",
     u:"https://pubmed.ncbi.nlm.nih.gov/29090866/", kurz:"Tokyo Guidelines 2018 Antibiotika (international)", gebiet:"Galle"}
+  ,eucast: {t:"EUCAST Clinical Breakpoint Tables v. 16.0 (gültig ab 01.01.2026) – Dosages used to define breakpoints",
+    u:"https://www.eucast.org/clinical_breakpoints", kurz:"EUCAST Dosierungen v16.0", gebiet:"Antibiotika",
+    hinweis:"EUCAST weist selbst darauf hin, dass die Tabelle keine Dosierungsanleitung für die klinische Praxis ist."},
+  wuerzburg: {t:"Universitätsklinikum Würzburg, Antimicrobial Stewardship: Dosierungsempfehlungen Antiinfektiva (Stand 18.01.2023, auf EUCAST-Basis)",
+    u:"https://www.hygiene.uni-wuerzburg.de/fileadmin/03210000/2024/Dosierungen18012023.pdf", kurz:"Dosistabelle UKW 2023", gebiet:"Antibiotika"},
+  dosing: {t:"dosing.de – Dosisanpassung bei Niereninsuffizienz (Abteilung Klinische Pharmakologie und Pharmakoepidemiologie, Universitätsklinikum Heidelberg)",
+    u:"https://dosing.de", kurz:"dosing.de (Nierenfunktion)", gebiet:"Antibiotika"},
+  dgaki: {t:"Brockow K et al.: Empfehlungen zum Prozedere bei angegebener Allergie gegen Penicillin/Betalaktamantibiotika. Positionspapier DGAKI u. a., Allergologie Select 2025;9:28–39",
+    u:"https://pmc.ncbi.nlm.nih.gov/articles/PMC11905010/", kurz:"DGAKI 2025 Penicillinallergie", gebiet:"Antibiotika"},
+  esgeVarizen: {t:"Gralnek IM et al.: Endoscopic diagnosis and management of esophagogastric variceal hemorrhage. ESGE Guideline. Endoscopy 2022;54:1094–1120",
+    u:"https://www.thieme-connect.com/products/ejournals/html/10.1055/a-1939-4887", kurz:"ESGE Varizenblutung 2022", gebiet:"Notfall"},
+  candida: {t:"S1-Leitlinie Diagnose und Therapie von Candida-Infektionen (DMykG, PEG), AWMF 082-005, 2020",
+    u:"https://register.awmf.org/de/leitlinien/detail/082-005", kurz:"S1 Candida 2020", gebiet:"Antibiotika"},
+  fiMetro: {t:"Fachinformation Metronidazol B. Braun 5 mg/ml Infusionslösung (Stand November 2022)",
+    u:"https://www.fachinfo.de/pdf/004776", kurz:"FI Metronidazol i. v.", gebiet:"Antibiotika"},
+  fiPylera: {t:"Fachinformation Pylera 140 mg/125 mg/125 mg Hartkapseln (Stand Februar 2023)",
+    u:"https://www.fachinfo.de/pdf/013842", kurz:"FI Pylera", gebiet:"Antibiotika"}
 };
 // Quelle aus der Liste holen
 const src = k => ({t:LL[k].t, u:LL[k].u});
